@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EventTrace v2.0.0 — Security Event Triage &amp; Incident Response</title>
+<meta name="description" content="Công cụ điều tra log bảo mật 100% Client-Side: Giải mã nhị phân .evtx, Windows Event XML/CSV, Linux SSH, Web/DB Auth, phát hiện Password Spraying &amp; xuất Incident Report.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          base: '#070A0F',
+          panel: '#0D121A',
+          panel2: '#131A26',
+          line: '#1E293B',
+          ink: '#E2E8F0',
+          mute: '#94A3B8',
+          amber: '#F59E0B',
+          cyan: '#22D3EE',
+          danger: '#F43F5E',
+          ok: '#10B981',
+          info: '#38BDF8',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #070A0F; }
+  ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background-color: #070A0F; color: #E2E8F0; }
+  .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace; }
+  .cursor-blink { animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cursor-blink { animation: none; opacity: 1; } }
+  *:focus-visible { outline: 2px solid #F59E0B; outline-offset: 1px; }
+  .tab-active { color: #F59E0B; border-bottom-color: #F59E0B; background: linear-gradient(to top, rgba(245,158,11,0.08), transparent); }
+  .btn { border: 1px solid #1E293B; background-color: #0D121A; padding: 0.42rem 0.8rem; font-size: 0.78rem; border-radius: 0.5rem; transition: all .15s; cursor: pointer; }
+  .btn:hover { border-color: #334155; background-color: #131A26; }
+  .btn-primary { background: linear-gradient(135deg, #F59E0B, #D97706); color: #070A0F; border-color: #F59E0B; font-weight: 700; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .chip { border: 1px solid #1E293B; background: #131A26; border-radius: 0.375rem; }
+  .badge { font-size: 10px; padding: 0.12rem 0.45rem; border-radius: 0.25rem; font-weight: 600; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- ================= HEADER ================= -->
+<header class="border-b border-line sticky top-0 bg-base/95 backdrop-blur z-30">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber to-orange-600 flex items-center justify-center text-base font-black text-lg shadow-lg shadow-amber/20">
+        ET
+      </div>
+      <div>
+        <div class="mono text-sm sm:text-base flex items-center gap-2">
+          <span class="font-bold text-white tracking-tight">EventTrace</span>
+          <span class="cursor-blink text-amber">█</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber/15 text-amber border border-amber/30 font-semibold">v2.0.0 • Big Update</span>
+        </div>
+        <p class="text-[11px] text-mute">Client-Side SOC Triage • Native EVTX Binary Parser • Web Worker Engine</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <a href="https://bin22k.github.io/viethook/" target="_blank" rel="noopener" class="text-xs px-2.5 py-1.5 rounded-lg bg-panel2 hover:bg-slate-800 text-emerald-400 border border-line transition">
+        ⚡ VietHook
+      </a>
+      <a href="https://bin22k.github.io/edgeshield/" target="_blank" rel="noopener" class="text-xs px-2.5 py-1.5 rounded-lg bg-panel2 hover:bg-slate-800 text-cyan border border-line transition">
+        🛡️ EdgeShield
+      </a>
+      <button onclick="downloadLogo()" class="btn text-xs text-slate-300">
+        ⬇ Logo (512px)
+      </button>
+    </div>
+  </div>
+
+  <nav class="max-w-7xl mx-auto px-4 flex gap-4 sm:gap-6 text-xs sm:text-sm overflow-x-auto">
+    <button id="tabBtnEventTrace" class="tab-active py-2.5 px-2 border-b-2 border-transparent font-semibold whitespace-nowrap cursor-pointer" onclick="switchTab('eventtrace')">
+      1. Điều tra Log Đa Tầng (EventTrace)
+    </button>
+    <button id="tabBtnLockdown" class="py-2.5 px-2 border-b-2 border-transparent text-mute hover:text-ink font-semibold whitespace-nowrap cursor-pointer" onclick="switchTab('lockdown')">
+      2. Sinh Script Khóa Cứng (Hardening)
+    </button>
+    <button id="tabBtnReport" class="py-2.5 px-2 border-b-2 border-transparent text-mute hover:text-ink font-semibold whitespace-nowrap cursor-pointer" onclick="switchTab('report')">
+      3. Báo Cáo Sự Cố (Incident Report)
+    </button>
+  </nav>
+</header>
+
+<main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+<!-- ================================================================= -->
+<!-- TAB 1: EVENTTRACE TRIAGE -->
+<!-- ================================================================= -->
+<section id="tabEventTrace" class="space-y-5">
+
+  <!-- Ingest Zone -->
+  <div id="dropzone" class="border border-dashed border-slate-700 rounded-xl p-4 bg-panel/90 space-y-3 transition">
+    <div class="flex flex-wrap items-center gap-2">
+      <button class="btn font-semibold text-ink" onclick="document.getElementById('fileInput').click()">📂 Chọn file (.evtx / .xml / .csv / .log / .txt)</button>
+      <input type="file" id="fileInput" class="hidden" accept=".xml,.evtx,.log,.csv,.txt">
+      <span class="text-xs text-mute">hoặc kéo thả file log lớn (Web Worker đa luồng)</span>
+      <span class="flex-1"></span>
+      <button class="btn text-amber border-amber/30 hover:bg-amber/10" onclick="loadSample('windows')">Mẫu: Windows RDP + Leo quyền</button>
+      <button class="btn text-cyan border-cyan/30 hover:bg-cyan/10" onclick="loadSample('linux')">Mẫu: Linux SSH + Password Spray</button>
+      <button class="btn text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10" onclick="loadSample('webdb')">Mẫu: Web + MySQL Auth</button>
+      <button class="btn text-mute" onclick="resetAll()">Xóa</button>
+    </div>
+
+    <!-- Native EVTX Binary Status Banner -->
+    <div id="evtxBanner" class="hidden border border-emerald-500/40 bg-emerald-500/10 rounded-lg p-3 text-xs space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <div class="text-emerald-300 font-semibold">
+          ✅ Bộ giải mã nhị phân EVTX đã xử lý trực tiếp: <span id="evtxFileName" class="mono text-white"></span>
+        </div>
+        <button class="text-mute hover:text-ink cursor-pointer" onclick="document.getElementById('evtxBanner').classList.add('hidden')">✕</button>
+      </div>
+      <p id="evtxStatsText" class="text-slate-300 leading-relaxed"></p>
+      <details class="text-[11px] text-mute">
+        <summary class="cursor-pointer text-amber hover:underline">Tùy chọn: Lệnh PowerShell xuất CSV đầy đủ trường dữ liệu (nếu cần đối chiếu)</summary>
+        <div class="flex flex-wrap items-center gap-2 bg-panel2 border border-line rounded p-2 mt-1.5">
+          <code id="evtxPsCmd" class="mono text-[11px] text-ok flex-1 overflow-x-auto whitespace-nowrap">Get-WinEvent -Path ".\Security.evtx" | Select-Object TimeCreated,Id,MachineName,Message | Export-Csv ".\security.csv" -NoTypeInformation -Encoding UTF8</code>
+          <button class="btn shrink-0" onclick="copyText(document.getElementById('evtxPsCmd').textContent, this)">Copy</button>
+        </div>
+      </details>
+    </div>
+
+    <textarea id="logInput" rows="6" spellcheck="false"
+      placeholder="Dán Windows Event Viewer XML, CSV từ Get-WinEvent, Linux auth.log/sshd, Nginx/Apache 401/wp-login/xmlrpc, hoặc MySQL/PostgreSQL auth log..."
+      class="w-full bg-panel2 border border-line rounded-lg p-3 text-xs mono text-ink resize-y focus:border-amber focus:outline-none leading-relaxed"></textarea>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs text-mute">
+      <label class="flex flex-col gap-1">
+        <span>Ngưỡng Brute-Force (fail / IP):</span>
+        <input id="bfThreshold" type="number" value="8" min="1" class="bg-panel2 border border-line rounded-lg px-2.5 py-1.5 text-xs mono text-amber font-semibold">
+      </label>
+      <label class="flex flex-col gap-1">
+        <span>Ngưỡng Password Spray (user / IP):</span>
+        <input id="sprayThreshold" type="number" value="5" min="2" class="bg-panel2 border border-line rounded-lg px-2.5 py-1.5 text-xs mono text-cyan font-semibold">
+      </label>
+      <label class="flex flex-col gap-1">
+        <span>Ngưỡng Breach (fail trước success):</span>
+        <input id="breachThreshold" type="number" value="3" min="1" class="bg-panel2 border border-line rounded-lg px-2.5 py-1.5 text-xs mono text-danger font-semibold">
+      </label>
+      <label class="flex flex-col gap-1 sm:col-span-2">
+        <span>Whitelist IP Admin (tự loại trừ khỏi lệnh chặn):</span>
+        <input id="adminWhitelist" type="text" placeholder="VD: 203.0.113.10, 10.0.0.5 (tự loại dải Private/Loopback)" class="bg-panel2 border border-line rounded-lg px-2.5 py-1.5 text-xs mono text-ok">
+      </label>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div class="text-[11px] text-mute">
+        Hỗ trợ: <span class="text-slate-300">EVTX Binary (4624, 4625, 4740, 4672, 4720, 4726, 7045, 4697)</span> • <span class="text-slate-300">Logon Type (2/3/10)</span> • <span class="text-slate-300">SSH</span> • <span class="text-slate-300">Nginx/WP/MySQL</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="progressLabel" class="text-xs text-amber mono hidden"></span>
+        <button class="btn btn-primary px-5 py-2 text-xs sm:text-sm shadow-lg shadow-amber/20" onclick="processLog(document.getElementById('logInput').value)">
+          🔍 Phân Tích Log
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Stat Strip -->
+  <div id="statStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 hidden"></div>
+
+  <!-- Empty State -->
+  <div id="emptyState" class="text-center text-mute text-sm py-12 border border-line border-dashed rounded-xl bg-panel/40">
+    Chưa có dữ liệu log. Kéo thả file <span class="mono text-amber">.evtx / .xml / .csv / .log</span> hoặc chọn một bộ log mẫu ở trên để bắt đầu điều tra.
+  </div>
+
+  <!-- Results Area -->
+  <div id="resultsArea" class="hidden space-y-5">
+    <!-- Timeline & Threat Alerts -->
+    <div class="grid lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 border border-line bg-panel rounded-xl p-4 relative">
+        <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-mute">Mật độ sự kiện theo thời gian</span>
+          <div class="flex items-center gap-3 text-[11px] mono">
+            <span class="flex items-center gap-1 text-danger"><span class="w-2 h-2 rounded-full bg-danger inline-block"></span>Thất bại</span>
+            <span class="flex items-center gap-1 text-ok"><span class="w-2 h-2 rounded-full bg-ok inline-block"></span>Thành công</span>
+            <span class="flex items-center gap-1 text-amber"><span class="w-2 h-2 rounded-full bg-amber inline-block"></span>Lockout/Leo quyền</span>
+          </div>
+        </div>
+        <canvas id="timelineCanvas" class="w-full" height="190"></canvas>
+        <div id="chartTooltip" class="hidden absolute bg-panel2 border border-slate-700 rounded text-xs px-2.5 py-1.5 pointer-events-none mono shadow-xl"></div>
+      </div>
+
+      <div class="border border-line bg-panel rounded-xl p-4 flex flex-col max-h-[275px]">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-mute">Cảnh báo hành vi &amp; Leo quyền</span>
+          <span id="alertCountBadge" class="badge bg-danger/20 text-danger border border-danger/30 mono">0</span>
+        </div>
+        <div id="threatList" class="space-y-2 text-xs overflow-y-auto pr-1 flex-1"></div>
+      </div>
+    </div>
+
+    <!-- Aggregation & Multi-Filter Table -->
+    <div class="border border-line bg-panel rounded-xl overflow-hidden">
+      <div class="flex flex-wrap items-center gap-2 p-3 border-b border-line bg-panel2/50">
+        <button id="groupByIpBtn" class="btn btn-primary" onclick="setGroupMode('ip')">Theo IP</button>
+        <button id="groupByUserBtn" class="btn" onclick="setGroupMode('user')">Theo User</button>
+        <button id="groupByEventBtn" class="btn" onclick="setGroupMode('event')">Theo Event ID / Dịch vụ</button>
+
+        <select id="serviceFilter" class="bg-panel2 border border-line rounded-lg px-2.5 py-1.5 text-xs mono text-ink" onchange="renderTable()">
+          <option value="all">Tất cả nguồn log</option>
+          <option value="windows">Windows Security / System</option>
+          <option value="ssh">Linux SSH / Auth</option>
+          <option value="web">Web (HTTP 401 / WP)</option>
+          <option value="db">Database (MySQL / PG)</option>
+        </select>
+
+        <select id="logonTypeFilter" class="bg-panel2 border border-line rounded-lg px-2.5 py-1.5 text-xs mono text-cyan" onchange="renderTable()">
+          <option value="all">Tất cả Logon Type</option>
+          <option value="10">Type 10 (RDP / Remote)</option>
+          <option value="3">Type 3 (Network / SMB)</option>
+          <option value="2">Type 2 (Interactive / Console)</option>
+        </select>
+
+        <input id="tableFilter" type="text" placeholder="Lọc IP, username, EventID..." class="flex-1 min-w-[160px] bg-panel2 border border-line rounded-lg px-2.5 py-1.5 text-xs mono text-ink" oninput="renderTable()">
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead class="text-mute border-b border-line bg-panel2/30">
+            <tr>
+              <th class="text-left p-2.5">Đối tượng (IP / User / Event)</th>
+              <th class="text-left p-2.5">Nguồn / Logon Type</th>
+              <th class="text-right p-2.5">Tổng</th>
+              <th class="text-right p-2.5">Thất bại</th>
+              <th class="text-right p-2.5">Thành công</th>
+              <th class="text-right p-2.5">Cảnh báo cao</th>
+              <th class="text-left p-2.5">Lần đầu</th>
+              <th class="text-left p-2.5">Lần cuối</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="mono divide-y divide-line/50"></tbody>
+        </table>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 border-t border-line bg-panel2/30 text-xs text-mute">
+        <span id="tableNote"></span>
+        <div class="flex gap-2">
+          <button class="btn text-[11px]" onclick="exportCsv()">⬇ Xuất CSV</button>
+          <button class="btn text-[11px]" onclick="exportJson()">⬇ Xuất JSON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Block Commands Panel -->
+    <div class="border border-line bg-panel rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber">⚡ Lệnh Chặn IP Công Khai Đáng Ngờ (Đã Loại Trừ Whitelist &amp; Private IP)</div>
+          <p class="text-[11px] text-mute mt-0.5">Chỉ gom các IP công khai có hành vi Brute-Force, Password Spraying hoặc Breach.</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn" onclick="toggleAllBlockIps(true)">Chọn tất cả</button>
+          <button class="btn" onclick="toggleAllBlockIps(false)">Bỏ chọn</button>
+          <button class="btn text-amber border-amber/30" onclick="switchTab('report')">📄 Tạo Incident Report →</button>
+        </div>
+      </div>
+      <div id="blockIpChips" class="flex flex-wrap gap-2"></div>
+
+      <div class="grid md:grid-cols-2 gap-4 pt-2">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-mute font-semibold">PowerShell — Windows Firewall</span>
+            <button class="btn" onclick="copyText(document.getElementById('cmdPowershell').textContent, this)">Copy</button>
+          </div>
+          <pre id="cmdPowershell" class="mono text-xs bg-panel2 border border-line rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap text-slate-200"></pre>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-mute font-semibold">Linux UFW</span>
+            <button class="btn" onclick="copyText(document.getElementById('cmdUfw').textContent, this)">Copy</button>
+          </div>
+          <pre id="cmdUfw" class="mono text-xs bg-panel2 border border-line rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap text-slate-200"></pre>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-mute font-semibold">Linux ipset / iptables (Chống trùng -C)</span>
+            <button class="btn" onclick="copyText(document.getElementById('cmdIptables').textContent, this)">Copy</button>
+          </div>
+          <pre id="cmdIptables" class="mono text-xs bg-panel2 border border-line rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap text-slate-200"></pre>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-mute font-semibold">Cloudflare WAF Expression</span>
+            <button class="btn" onclick="copyText(document.getElementById('cmdCfWaf').textContent, this)">Copy</button>
+          </div>
+          <pre id="cmdCfWaf" class="mono text-xs bg-panel2 border border-line rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap text-cyan"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- TAB 2: HARDENING GENERATOR -->
+<!-- ================================================================= -->
+<section id="tabLockdown" class="hidden space-y-5">
+  <div class="border border-line bg-panel rounded-xl p-4 space-y-4">
+    <div class="grid md:grid-cols-2 gap-4">
+      <div>
+        <label class="text-xs text-mute block mb-1">Hệ điều hành mục tiêu</label>
+        <div class="flex gap-2">
+          <button id="platformWinBtn" class="btn btn-primary flex-1" onclick="setPlatform('windows')">Windows Server / PC</button>
+          <button id="platformLinuxBtn" class="btn flex-1" onclick="setPlatform('linux')">Linux VPS (Ubuntu/Debian)</button>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-mute block mb-1" id="portLabel">Port RDP</label>
+        <input id="portInput" type="number" value="3389" class="w-full bg-panel2 border border-line rounded-lg px-3 py-1.5 text-sm mono text-white">
+      </div>
+      <div>
+        <label class="text-xs text-mute block mb-1">Ngưỡng khóa tài khoản (lần thất bại)</label>
+        <input id="ldThreshold" type="number" value="5" min="1" class="w-full bg-panel2 border border-line rounded-lg px-3 py-1.5 text-sm mono text-white">
+      </div>
+      <div>
+        <label class="text-xs text-mute block mb-1">Thời gian khóa (phút)</label>
+        <input id="ldDuration" type="number" value="30" min="1" class="w-full bg-panel2 border border-line rounded-lg px-3 py-1.5 text-sm mono text-white">
+      </div>
+      <div class="md:col-span-2">
+        <label class="text-xs text-mute block mb-1">IP quản trị cố định được phép truy cập (để trống nếu dùng VPN/Tailscale)</label>
+        <input id="allowedIpInput" type="text" placeholder="VD: 203.0.113.10" class="w-full bg-panel2 border border-line rounded-lg px-3 py-1.5 text-sm mono text-white">
+      </div>
+      <div class="md:col-span-2 flex flex-wrap gap-4 text-xs">
+        <label class="flex items-center gap-2 cursor-pointer"><input id="optVpn" type="checkbox" checked> Gợi ý đóng port công khai &amp; dùng Tailscale / WireGuard</label>
+        <label id="optPassAuthWrap" class="flex items-center gap-2 cursor-pointer"><input id="optDisablePassAuth" type="checkbox"> Tắt đăng nhập mật khẩu SSH (chỉ bật khi đã có SSH Key)</label>
+        <label id="optRenameAdminWrap" class="flex items-center gap-2 cursor-pointer"><input id="optRenameAdmin" type="checkbox"> Đổi tên tài khoản Administrator mặc định</label>
+      </div>
+      <div class="md:col-span-2">
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-xs text-mute">Danh sách IP cần chặn (import từ Tab 1 hoặc nhập tay)</label>
+          <button class="btn" onclick="importIpsFromEventTrace()">Import IP từ EventTrace</button>
+        </div>
+        <textarea id="manualIps" rows="3" class="w-full bg-panel2 border border-line rounded-lg px-3 py-2 text-xs mono text-ink"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex gap-2">
+    <button id="modeAuditBtn" class="btn btn-primary" onclick="setScriptMode('audit')">Audit Script (Chỉ đọc kiểm tra)</button>
+    <button id="modeHardenBtn" class="btn" onclick="setScriptMode('harden')">Harden Script (Áp dụng khóa cứng)</button>
+  </div>
+
+  <div class="border border-line bg-panel rounded-xl p-4 space-y-3">
+    <div id="hardenWarning" class="hidden text-xs text-amber border border-amber/40 bg-amber/10 p-3 rounded-lg">
+      ⚠️ Script này THAY ĐỔI cấu hình tường lửa và dịch vụ hệ thống. Luôn mở sẵn một phiên SSH/Console dự phòng trước khi thực thi.
+    </div>
+    <div class="flex items-center justify-between">
+      <span class="text-xs text-cyan mono font-semibold" id="scriptFileName"></span>
+      <div class="flex gap-2">
+        <button class="btn" onclick="copyText(document.getElementById('scriptOutput').textContent, this)">Copy</button>
+        <button class="btn" onclick="downloadScript()">⬇ Tải file script</button>
+      </div>
+    </div>
+    <pre id="scriptOutput" class="mono text-xs bg-panel2 border border-line rounded-lg p-3 overflow-x-auto whitespace-pre-wrap max-h-[460px] overflow-y-auto text-slate-200"></pre>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- TAB 3: INCIDENT REPORT GENERATOR -->
+<!-- ================================================================= -->
+<section id="tabReport" class="hidden space-y-5">
+  <div class="border border-line bg-panel rounded-xl p-4 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-sm font-bold text-white">Trình Xuất Báo Cáo Điều Tra Sự Cố (Markdown Incident Report)</h2>
+        <p class="text-xs text-mute mt-0.5">Tự động tổng hợp timeline, IP tấn công, tài khoản bị nhắm mục tiêu và hành động khắc phục để lưu hồ sơ hoặc gửi báo cáo.</p>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn" onclick="copyText(document.getElementById('incidentReportOutput').textContent, this)">📋 Copy Markdown</button>
+        <button class="btn btn-primary" onclick="downloadMarkdownReport()">⬇ Tải file .md</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+      <div>
+        <label class="text-mute block mb-1">Tên hệ thống / Máy chủ</label>
+        <input id="repSystem" type="text" value="PROD-SERVER-01" oninput="renderIncidentReport()" class="w-full bg-panel2 border border-line rounded-lg px-3 py-1.5 mono text-white">
+      </div>
+      <div>
+        <label class="text-mute block mb-1">Người phụ trách điều tra</label>
+        <input id="repAnalyst" type="text" value="SecOps / Admin" oninput="renderIncidentReport()" class="w-full bg-panel2 border border-line rounded-lg px-3 py-1.5 mono text-white">
+      </div>
+      <div>
+        <label class="text-mute block mb-1">Mức độ nghiêm trọng (Severity)</label>
+        <select id="repSeverity" onchange="renderIncidentReport()" class="w-full bg-panel2 border border-line rounded-lg px-3 py-1.5 mono text-amber">
+          <option value="HIGH">HIGH — Có dấu hiệu xâm nhập / Leo quyền</option>
+          <option value="MEDIUM">MEDIUM — Brute-Force / Password Spraying</option>
+          <option value="LOW">LOW — Quét dò tự động thông thường</option>
+        </select>
+      </div>
+    </div>
+
+    <pre id="incidentReportOutput" class="mono text-xs bg-panel2 border border-line rounded-lg p-4 overflow-x-auto whitespace-pre-wrap max-h-[500px] overflow-y-auto text-slate-200 leading-relaxed"></pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="max-w-7xl w-full mx-auto px-4 py-5 text-xs text-mute border-t border-line mt-8 flex flex-wrap items-center justify-between gap-2">
+  <span>EventTrace v2.0.0 — 100% Client-Side Security Log Triage (Web Worker + Native Binary EVTX Parser).</span>
+  <span>Dữ liệu phân tích hoàn toàn cục bộ trên trình duyệt, không gửi lên máy chủ.</span>
+</footer>
+
+<script>
+'use strict';
+
+// ============================================================================
+// GLOBAL STATE
+// ============================================================================
+let events = [];
+let unparsedLines = [];
+let threats = [];
+let blockListSet = new Set();
+let groupMode = 'ip';
+let platform = 'windows';
+let scriptMode = 'audit';
+let chartBins = [];
+let activeWorker = null;
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function copyText(text, btn) {
+  function fallback() {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).catch(fallback);
+  } else {
+    fallback();
+  }
+  if (btn) {
+    const old = btn.textContent;
+    btn.textContent = '✓ Đã copy';
+    setTimeout(() => { btn.textContent = old; }, 1200);
+  }
+}
+
+function downloadText(filename, text, mime = 'text/plain;charset=utf-8') {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function switchTab(tab) {
+  document.getElementById('tabEventTrace').classList.toggle('hidden', tab !== 'eventtrace');
+  document.getElementById('tabLockdown').classList.toggle('hidden', tab !== 'lockdown');
+  document.getElementById('tabReport').classList.toggle('hidden', tab !== 'report');
+
+  document.getElementById('tabBtnEventTrace').classList.toggle('tab-active', tab === 'eventtrace');
+  document.getElementById('tabBtnEventTrace').classList.toggle('text-mute', tab !== 'eventtrace');
+  document.getElementById('tabBtnLockdown').classList.toggle('tab-active', tab === 'lockdown');
+  document.getElementById('tabBtnLockdown').classList.toggle('text-mute', tab !== 'lockdown');
+  document.getElementById('tabBtnReport').classList.toggle('tab-active', tab === 'report');
+  document.getElementById('tabBtnReport').classList.toggle('text-mute', tab !== 'report');
+
+  if (tab === 'lockdown') refreshScript();
+  if (tab === 'report') renderIncidentReport();
+}
+
+// ============================================================================
+// IP VALIDATION & PRIVATE / WHITELIST FILTERING
+// ============================================================================
+const RE_IPV4_EXACT = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
+const RE_IPV6_EXACT = /^(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{0,4}$/;
+
+function validIp(val) {
+  const s = String(val || '').trim();
+  if (RE_IPV4_EXACT.test(s)) return s;
+  if (RE_IPV6_EXACT.test(s) && s.includes(':')) return s.toLowerCase();
+  return null;
+}
+
+function isPrivateOrReservedIp(ip) {
+  if (!ip) return true;
+  if (ip.includes(':')) {
+    const l = ip.toLowerCase();
+    return l === '::1' || l === '::' || l.startsWith('fe80:') || l.startsWith('fc') || l.startsWith('fd');
+  }
+  const p = ip.split('.').map(Number);
+  if (p[0] === 10 || p[0] === 127 || p[0] === 0) return true;
+  if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return true;
+  if (p[0] === 192 && p[1] === 168) return true;
+  if (p[0] === 169 && p[1] === 254) return true;
+  if (p[0] === 100 && p[1] >= 64 && p[1] <= 127) return true;
+  if (p[0] >= 224) return true;
+  return false;
+}
+
+function getAdminWhitelistSet() {
+  return new Set(
+    document.getElementById('adminWhitelist').value
+      .split(/[\s,]+/)
+      .map(s => s.trim())
+      .filter(Boolean)
+  );
+}
+
+// ============================================================================
+// SAMPLE LOGS (MULTI-SERVICE)
+// ============================================================================
+const SAMPLE_WINDOWS = `2026-11-29 02:14:01 EventID=4625 Account=Administrator SourceIP=185.220.101.45 LogonType=10 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:14:03 EventID=4625 Account=Administrator SourceIP=185.220.101.45 LogonType=10 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:14:05 EventID=4625 Account=Administrator SourceIP=185.220.101.45 LogonType=10 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:14:07 EventID=4625 Account=Administrator SourceIP=185.220.101.45 LogonType=10 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:14:09 EventID=4625 Account=Administrator SourceIP=185.220.101.45 LogonType=10 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:14:11 EventID=4625 Account=Administrator SourceIP=185.220.101.45 LogonType=10 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:14:13 EventID=4625 Account=Administrator SourceIP=185.220.101.45 LogonType=10 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:14:15 EventID=4625 Account=Administrator SourceIP=185.220.101.45 LogonType=10 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:14:18 EventID=4624 Account=Administrator SourceIP=185.220.101.45 LogonType=10 Computer=WIN-PROD01 Status=Success
+2026-11-29 02:14:20 EventID=4672 Account=Administrator SourceIP=185.220.101.45 LogonType=10 Computer=WIN-PROD01 Status=Privilege
+2026-11-29 02:14:45 EventID=4720 Account=support_svc SourceIP=185.220.101.45 Computer=WIN-PROD01 Status=AccountCreated
+2026-11-29 02:15:10 EventID=7045 Account=SYSTEM ServiceName=WinDefenderUpdateSvc ImagePath=C:\\Users\\Public\\svchost.exe Computer=WIN-PROD01 Status=ServiceInstalled
+2026-11-29 02:18:10 EventID=4625 Account=sa SourceIP=91.219.236.18 LogonType=3 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:18:12 EventID=4625 Account=backup SourceIP=91.219.236.18 LogonType=3 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:18:14 EventID=4625 Account=sqladmin SourceIP=91.219.236.18 LogonType=3 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:18:16 EventID=4625 Account=devops SourceIP=91.219.236.18 LogonType=3 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:18:18 EventID=4625 Account=guest SourceIP=91.219.236.18 LogonType=3 Computer=WIN-PROD01 Status=Failure
+2026-11-29 02:18:20 EventID=4740 Account=sqladmin SourceIP=91.219.236.18 Computer=WIN-PROD01 Status=Lockout
+2026-11-29 07:30:00 EventID=4624 Account=khai.tran SourceIP=203.0.113.10 LogonType=10 Computer=WIN-PROD01 Status=Success`;
+
+const SAMPLE_LINUX = `Nov 29 03:10:01 vps01 sshd[2011]: Failed password for root from 45.155.205.77 port 51200 ssh2
+Nov 29 03:10:03 vps01 sshd[2012]: Failed password for root from 45.155.205.77 port 51201 ssh2
+Nov 29 03:10:05 vps01 sshd[2013]: Failed password for root from 45.155.205.77 port 51202 ssh2
+Nov 29 03:10:07 vps01 sshd[2014]: Failed password for root from 45.155.205.77 port 51203 ssh2
+Nov 29 03:10:09 vps01 sshd[2015]: Failed password for root from 45.155.205.77 port 51204 ssh2
+Nov 29 03:10:11 vps01 sshd[2016]: Failed password for root from 45.155.205.77 port 51205 ssh2
+Nov 29 03:10:13 vps01 sshd[2017]: Failed password for root from 45.155.205.77 port 51206 ssh2
+Nov 29 03:10:15 vps01 sshd[2018]: Failed password for root from 45.155.205.77 port 51207 ssh2
+Nov 29 03:10:18 vps01 sshd[2019]: Accepted password for root from 45.155.205.77 port 51208 ssh2
+Nov 29 03:12:01 vps01 sshd[2050]: Invalid user admin from 194.26.135.82 port 44101
+Nov 29 03:12:02 vps01 sshd[2051]: Invalid user ubuntu from 194.26.135.82 port 44102
+Nov 29 03:12:03 vps01 sshd[2052]: Invalid user deploy from 194.26.135.82 port 44103
+Nov 29 03:12:04 vps01 sshd[2053]: Invalid user postgres from 194.26.135.82 port 44104
+Nov 29 03:12:05 vps01 sshd[2054]: Invalid user git from 194.26.135.82 port 44105
+Nov 29 03:12:06 vps01 sshd[2055]: Invalid user oracle from 194.26.135.82 port 44106
+Nov 29 07:05:00 vps01 sshd[2190]: Accepted publickey for khai from 203.0.113.10 port 59012 ssh2`;
+
+const SAMPLE_WEBDB = `178.128.90.14 - admin [29/Nov/2026:04:01:01 +0700] "POST /wp-login.php HTTP/1.1" 401 512 "-" "python-requests/2.31.0"
+178.128.90.14 - admin [29/Nov/2026:04:01:02 +0700] "POST /wp-login.php HTTP/1.1" 401 512 "-" "python-requests/2.31.0"
+178.128.90.14 - admin [29/Nov/2026:04:01:03 +0700] "POST /xmlrpc.php HTTP/1.1" 401 512 "-" "python-requests/2.31.0"
+178.128.90.14 - admin [29/Nov/2026:04:01:04 +0700] "POST /xmlrpc.php HTTP/1.1" 401 512 "-" "python-requests/2.31.0"
+178.128.90.14 - admin [29/Nov/2026:04:01:05 +0700] "POST /wp-login.php HTTP/1.1" 401 512 "-" "python-requests/2.31.0"
+178.128.90.14 - admin [29/Nov/2026:04:01:06 +0700] "POST /wp-login.php HTTP/1.1" 401 512 "-" "python-requests/2.31.0"
+178.128.90.14 - admin [29/Nov/2026:04:01:07 +0700] "POST /wp-login.php HTTP/1.1" 401 512 "-" "python-requests/2.31.0"
+178.128.90.14 - admin [29/Nov/2026:04:01:08 +0700] "POST /wp-login.php HTTP/1.1" 401 512 "-" "python-requests/2.31.0"
+2026-11-29T04:05:10.123Z 45 [Note] Access denied for user 'root'@'103.75.118.22' (using password: YES)
+2026-11-29T04:05:11.200Z 46 [Note] Access denied for user 'admin'@'103.75.118.22' (using password: YES)
+2026-11-29T04:05:12.310Z 47 [Note] Access denied for user 'shop_db'@'103.75.118.22' (using password: YES)
+2026-11-29T04:05:13.405Z 48 [Note] Access denied for user 'backup'@'103.75.118.22' (using password: YES)
+2026-11-29T04:05:14.512Z 49 [Note] Access denied for user 'wordpress'@'103.75.118.22' (using password: YES)`;
+
+function loadSample(kind) {
+  document.getElementById('evtxBanner').classList.add('hidden');
+  const map = { windows: SAMPLE_WINDOWS, linux: SAMPLE_LINUX, webdb: SAMPLE_WEBDB };
+  const text = map[kind] || SAMPLE_WINDOWS;
+  document.getElementById('logInput').value = text;
+  processLog(text);
+}
+
+function resetAll() {
+  if (activeWorker) { activeWorker.terminate(); activeWorker = null; }
+  document.getElementById('logInput').value = '';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('evtxBanner').classList.add('hidden');
+  document.getElementById('progressLabel').classList.add('hidden');
+  events = [];
+  unparsedLines = [];
+  threats = [];
+  blockListSet.clear();
+  document.getElementById('statStrip').classList.add('hidden');
+  document.getElementById('resultsArea').classList.add('hidden');
+  document.getElementById('emptyState').classList.remove('hidden');
+}
+
+// ============================================================================
+// FILE DROP & NATIVE BINARY EVTX PARSER (DataView + BinXML Record Scanner)
+// ============================================================================
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+fileInput.addEventListener('change', e => { if (e.target.files[0]) readFile(e.target.files[0]); });
+
+['dragover', 'dragenter'].forEach(evt => dropzone.addEventListener(evt, e => {
+  e.preventDefault();
+  dropzone.classList.add('border-amber');
+}));
+['dragleave', 'drop'].forEach(evt => dropzone.addEventListener(evt, e => {
+  e.preventDefault();
+  dropzone.classList.remove('border-amber');
+}));
+dropzone.addEventListener('drop', e => {
+  const file = e.dataTransfer.files[0];
+  if (file) readFile(file);
+});
+
+function readFile(file) {
+  if (file.name.toLowerCase().endsWith('.evtx')) {
+    const reader = new FileReader();
+    reader.onload = () => parseNativeEvtxBuffer(reader.result, file.name);
+    reader.readAsArrayBuffer(file);
+    return;
+  }
+  document.getElementById('evtxBanner').classList.add('hidden');
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('logInput').value = reader.result;
+    processLog(reader.result);
+  };
+  reader.readAsText(file);
+}
+
+function filetimeToMs(low, high) {
+  // Windows FILETIME: 100-nanosecond intervals since Jan 1, 1601 UTC
+  const ft = (BigInt(high >>> 0) << 32n) | BigInt(low >>> 0);
+  const EPOCH_DIFF = 116444736000000000n;
+  if (ft <= EPOCH_DIFF) return null;
+  const ms = Number((ft - EPOCH_DIFF) / 10000n);
+  if (ms < 946684800000 || ms > 4102444800000) return null; // Sanity check 2000..2100
+  return ms;
+}
+
+function parseNativeEvtxBuffer(buffer, fileName) {
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+  const magic = String.fromCharCode(...bytes.slice(0, 7));
+
+  document.getElementById('evtxFileName').textContent = fileName;
+  document.getElementById('evtxPsCmd').textContent =
+    `Get-WinEvent -Path ".\\${fileName}" | Select-Object TimeCreated,Id,MachineName,Message | Export-Csv ".\\${fileName.replace(/\.evtx$/i, '')}.csv" -NoTypeInformation -Encoding UTF8`;
+  document.getElementById('evtxBanner').classList.remove('hidden');
+
+  if (magic !== 'ElfFile' || buffer.byteLength < 4096) {
+    const fallbackText = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    document.getElementById('logInput').value = fallbackText;
+    processLog(fallbackText);
+    return;
+  }
+
+  // Scan EVTX Event Records (Magic 0x00002a2a "**\x00\x00") across 64KB ElfChnk blocks
+  const utf16Decoder = new TextDecoder('utf-16le', { fatal: false });
+  const latin1Decoder = new TextDecoder('latin1');
+  const parsedEvents = [];
+  let totalRecords = 0;
+
+  // Step through file looking for ElfChnk headers (offset 4096, step 65536)
+  for (let chunkOffset = 4096; chunkOffset + 512 <= buffer.byteLength; chunkOffset += 65536) {
+    const chunkMagic = String.fromCharCode(...bytes.slice(chunkOffset, chunkOffset + 7));
+    if (chunkMagic !== 'ElfChnk') continue;
+
+    const freeSpaceOffset = view.getUint32(chunkOffset + 48, true);
+    const chunkEnd = Math.min(chunkOffset + Math.max(freeSpaceOffset, 512), buffer.byteLength);
+    let recOffset = chunkOffset + 512;
+
+    while (recOffset + 28 <= chunkEnd) {
+      const recMagic = view.getUint32(recOffset, true);
+      if (recMagic !== 0x00002a2a) {
+        recOffset += 8;
+        continue;
+      }
+      const recSize = view.getUint32(recOffset + 4, true);
+      if (recSize < 32 || recOffset + recSize > chunkEnd) break;
+
+      totalRecords++;
+      const ftLow = view.getUint32(recOffset + 16, true);
+      const ftHigh = view.getUint32(recOffset + 20, true);
+      const ts = filetimeToMs(ftLow, ftHigh) || Date.now();
+
+      // Decode BinXML payload inside record for EventID, IP, Account & LogonType
+      const payloadSlice = bytes.subarray(recOffset + 24, recOffset + recSize - 4);
+      const u16Str = utf16Decoder.decode(payloadSlice).replace(/\u0000+/g, ' ');
+      const ascStr = latin1Decoder.decode(payloadSlice).replace(/[^\x20-\x7E]+/g, ' ');
+      const combined = u16Str + ' ' + ascStr;
+
+      // Detect supported Security/System Event IDs
+      const evIdMatch = combined.match(/\b(4624|4625|4740|4672|4720|4726|7045|4697)\b/);
+      if (evIdMatch) {
+        const evId = evIdMatch[1];
+        const ipMatches = combined.match(/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g) || [];
+        const validPublicOrHostIps = ipMatches.filter(ip => ip !== '0.0.0.0' && ip !== '127.0.0.1' && !ip.startsWith('255.'));
+        const ip = validPublicOrHostIps[0] || null;
+
+        // Extract candidate account names (excluding system noise tokens)
+        const tokens = u16Str.match(/[A-Za-z0-9._-]{3,32}/g) || [];
+        const ignoreTokens = new Set(['Microsoft', 'Windows', 'Security', 'Auditing', 'System', 'Event', 'EventData', 'Data', 'Name', 'TargetUserName', 'SubjectUserName', 'IpAddress', 'LogonType', 'WorkstationName', 'NT AUTHORITY', 'SYSTEM', 'LOCAL SERVICE', 'NETWORK SERVICE']);
+        const userCandidate = tokens.find(t => !ignoreTokens.has(t) && !/^\d+$/.test(t) && !t.includes('.')) || null;
+
+        const ltMatch = combined.match(/\bLogonType\D{1,10}(2|3|10)\b/i);
+        const logonType = ltMatch ? ltMatch[1] : null;
+
+        const statusMap = {
+          '4625': 'failed',
+          '4624': 'success',
+          '4740': 'lockout',
+          '4672': 'privilege',
+          '4720': 'account_change',
+          '4726': 'account_change',
+          '7045': 'service_install',
+          '4697': 'service_install'
+        };
+
+        parsedEvents.push({
+          ts,
+          ip,
+          user: userCandidate,
+          status: statusMap[evId] || 'other',
+          eventId: evId,
+          logonType,
+          service: 'windows',
+          computer: null,
+          raw: `[EVTX] ${new Date(ts).toISOString()} | EventID=${evId} | User=${userCandidate || '-'} | IP=${ip || '-'} | LogonType=${logonType || '-'}`
+        });
+      }
+
+      recOffset += recSize;
+    }
+  }
+
+  document.getElementById('evtxStatsText').textContent =
+    `Đã quét ${totalRecords} bản ghi nhị phân trong file EVTX và trích xuất ${parsedEvents.length} sự kiện bảo mật quan trọng (4624/4625/4740/4672/4720/7045) kèm timestamp gốc.`;
+
+  if (parsedEvents.length > 0) {
+    document.getElementById('logInput').value = parsedEvents.slice(0, 200).map(e => e.raw).join('\n');
+    events = parsedEvents;
+    unparsedLines = [];
+    finalizeAnalysis();
+  } else {
+    document.getElementById('logInput').value = `# Đã đọc ${totalRecords} bản ghi nhị phân EVTX nhưng không có mã sự kiện 4624/4625/4740/4672/4720/7045.`;
+  }
+}
+
+// ============================================================================
+// INLINE WEB WORKER FOR HIGH-SPEED MULTI-FORMAT LOG PARSING
+// ============================================================================
+const WORKER_SOURCE = `
+  const RE_IP = /\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\b|(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{0,4}/;
+  const RE_SSH_FAILED = /Failed password for (?:invalid user )?(\\S+) from ([0-9a-fA-F:.]+) port (\\d+)/;
+  const RE_SSH_INVALID = /Invalid user (\\S+) from ([0-9a-fA-F:.]+)/;
+  const RE_SSH_ACCEPTED = /Accepted (?:password|publickey) for (\\S+) from ([0-9a-fA-F:.]+) port (\\d+)/;
+  const RE_WEB_AUTH = /^([0-9a-fA-F:.]+)\\s+\\S+\\s+(\\S+)\\s+\\[([^\\]]+)\\]\\s+"(?:POST|GET)\\s+([^\\s"]+)[^"]*"\\s+(401|403|200)\\b/;
+  const RE_MYSQL_DENIED = /Access denied for user '([^']+)'@'([^']+)'/i;
+  const RE_PG_DENIED = /FATAL:\\s+password authentication failed for user "([^"]+)"/i;
+  const RE_SYSLOG_TS = /^(\\w{3})\\s+(\\d{1,2})\\s(\\d{2}):(\\d{2}):(\\d{2})/;
+  const RE_ISO_TS = /^(\\d{4}-\\d{2}-\\d{2}[T\\s]\\d{2}:\\d{2}:\\d{2})/;
+  const MONTHS = { Jan:0, Feb:1, Mar:2, Apr:3, May:4, Jun:5, Jul:6, Aug:7, Sep:8, Oct:9, Nov:10, Dec:11 };
+
+  function parseSyslogTs(line) {
+    const m = line.match(RE_SYSLOG_TS);
+    if (!m) return null;
+    return new Date(new Date().getFullYear(), MONTHS[m[1]] ?? 0, +m[2], +m[3], +m[4], +m[5]).getTime();
+  }
+  function parseIsoTs(line) {
+    const m = line.match(RE_ISO_TS);
+    if (!m) return null;
+    const t = new Date(m[1].replace(' ', 'T')).getTime();
+    return Number.isNaN(t) ? null : t;
+  }
+  function parseNginxTs(tsStr) {
+    const m = String(tsStr || '').match(/^(\\d{2})\\/([A-Za-z]{3})\\/(\\d{4}):(\\d{2}):(\\d{2}):(\\d{2})/);
+    if (!m) return null;
+    return Date.UTC(+m[3], MONTHS[m[2]] ?? 0, +m[1], +m[4], +m[5], +m[6]);
+  }
+  function parseWinKV(line) {
+    const obj = {};
+    const re = /(\\w+)=(\\S+)/g;
+    let m;
+    while ((m = re.exec(line)) !== null) obj[m[1]] = m[2];
+    return obj;
+  }
+
+  function parseSingleLine(line, idx) {
+    // 1. Windows Key=Value / EVTX line
+    if (/EventID=\\d+/.test(line)) {
+      const kv = parseWinKV(line);
+      const ts = parseIsoTs(line) || Date.now() + idx;
+      const id = kv.EventID || '';
+      let status = 'other';
+      if (kv.Status === 'Failure' || id === '4625') status = 'failed';
+      else if (kv.Status === 'Success' || id === '4624') status = 'success';
+      else if (kv.Status === 'Lockout' || id === '4740') status = 'lockout';
+      else if (kv.Status === 'Privilege' || id === '4672') status = 'privilege';
+      else if (kv.Status === 'AccountCreated' || id === '4720' || id === '4726') status = 'account_change';
+      else if (kv.Status === 'ServiceInstalled' || id === '7045' || id === '4697') status = 'service_install';
+
+      const ipM = String(kv.SourceIP || '').match(RE_IP);
+      return {
+        ts,
+        ip: ipM ? ipM[0] : null,
+        user: kv.Account && kv.Account !== '-' ? kv.Account : null,
+        status,
+        eventId: id || null,
+        logonType: kv.LogonType || null,
+        service: 'windows',
+        computer: kv.Computer || null,
+        raw: line
+      };
+    }
+
+    // 2. Linux SSH
+    let m = line.match(RE_SSH_FAILED);
+    if (m) return { ts: parseSyslogTs(line) || Date.now() + idx, ip: m[2], user: m[1], status: 'failed', eventId: 'SSH_FAIL', logonType: null, service: 'ssh', computer: null, raw: line };
+    m = line.match(RE_SSH_ACCEPTED);
+    if (m) return { ts: parseSyslogTs(line) || Date.now() + idx, ip: m[2], user: m[1], status: 'success', eventId: 'SSH_OK', logonType: null, service: 'ssh', computer: null, raw: line };
+    m = line.match(RE_SSH_INVALID);
+    if (m) return { ts: parseSyslogTs(line) || Date.now() + idx, ip: m[2], user: m[1], status: 'failed', eventId: 'SSH_INVALID', logonType: null, service: 'ssh', computer: null, raw: line };
+
+    // 3. Web Auth (Nginx/Apache 401/403 or wp-login/xmlrpc)
+    m = line.match(RE_WEB_AUTH);
+    if (m && (m[5] === '401' || m[5] === '403' || /wp-login\\.php|xmlrpc\\.php|\\/login/i.test(m[4]))) {
+      const isFail = m[5] === '401' || m[5] === '403';
+      return {
+        ts: parseNginxTs(m[3]) || Date.now() + idx,
+        ip: m[1],
+        user: m[2] !== '-' ? m[2] : 'web_user',
+        status: isFail ? 'failed' : 'success',
+        eventId: 'HTTP_' + m[5],
+        logonType: null,
+        service: 'web',
+        computer: null,
+        raw: line
+      };
+    }
+
+    // 4. Database Auth (MySQL / PostgreSQL)
+    m = line.match(RE_MYSQL_DENIED);
+    if (m) {
+      return {
+        ts: parseIsoTs(line) || Date.now() + idx,
+        ip: m[2],
+        user: m[1],
+        status: 'failed',
+        eventId: 'MYSQL_DENIED',
+        logonType: null,
+        service: 'db',
+        computer: null,
+        raw: line
+      };
+    }
+    m = line.match(RE_PG_DENIED);
+    if (m) {
+      const ipM = line.match(RE_IP);
+      return {
+        ts: parseIsoTs(line) || Date.now() + idx,
+        ip: ipM ? ipM[0] : null,
+        user: m[1],
+        status: 'failed',
+        eventId: 'PG_DENIED',
+        logonType: null,
+        service: 'db',
+        computer: null,
+        raw: line
+      };
+    }
+
+    return null;
+  }
+
+  self.onmessage = function(e) {
+    const lines = e.data.lines;
+    const parsed = [];
+    const unparsed = [];
+    const total = lines.length;
+    for (let i = 0; i < total; i++) {
+      const ev = parseSingleLine(lines[i], i);
+      if (ev) parsed.push(ev);
+      else unparsed.push(lines[i]);
+      if (i > 0 && i % 15000 === 0) {
+        self.postMessage({ type: 'progress', done: i, total });
+      }
+    }
+    self.postMessage({ type: 'done', parsed, unparsed });
+  };
+`;
+
+function parseWindowsEventXml(text) {
+  const trimmed = text.replace(/^\uFEFF/, '').trim();
+  if (!trimmed.startsWith('<') || !/<Event[\s>]/i.test(trimmed)) return null;
+
+  const wrapped = /<Events[\s>]/i.test(trimmed) ? trimmed : `<Events>${trimmed}</Events>`;
+  const doc = new DOMParser().parseFromString(wrapped, 'text/xml');
+  const eventNodes = doc.getElementsByTagName('Event');
+  if (!eventNodes || eventNodes.length === 0) return null;
+
+  const parsed = [];
+  let ignored = 0;
+  const statusMap = {
+    '4625': 'failed', '4624': 'success', '4740': 'lockout',
+    '4672': 'privilege', '4720': 'account_change', '4726': 'account_change',
+    '7045': 'service_install', '4697': 'service_install'
+  };
+
+  for (let i = 0; i < eventNodes.length; i++) {
+    const ev = eventNodes[i];
+    const idNode = ev.getElementsByTagName('EventID')[0];
+    const id = idNode ? idNode.textContent.trim() : '';
+    if (!statusMap[id]) { ignored++; continue; }
+
+    const timeNode = ev.getElementsByTagName('TimeCreated')[0];
+    const sysTime = timeNode ? timeNode.getAttribute('SystemTime') : '';
+    const ts = sysTime ? new Date(sysTime).getTime() : NaN;
+
+    const compNode = ev.getElementsByTagName('Computer')[0];
+    const computer = compNode ? compNode.textContent.trim() : null;
+
+    const dataMap = {};
+    const dataNodes = ev.getElementsByTagName('Data');
+    for (let j = 0; j < dataNodes.length; j++) {
+      const name = dataNodes[j].getAttribute('Name');
+      if (name) dataMap[name] = dataNodes[j].textContent.trim();
+    }
+
+    const user = dataMap.TargetUserName || dataMap.SubjectUserName || dataMap.ServiceName || null;
+    const rawIp = dataMap.IpAddress || '';
+    const ip = validIp(rawIp);
+
+    parsed.push({
+      ts: Number.isFinite(ts) ? ts : Date.now() + i,
+      ip,
+      user: user && user !== '-' ? user : null,
+      status: statusMap[id],
+      eventId: id,
+      logonType: dataMap.LogonType || null,
+      service: 'windows',
+      computer,
+      raw: `[XML] ${sysTime || ''} | EventID=${id} | User=${user || '-'} | IP=${ip || '-'} | LogonType=${dataMap.LogonType || '-'}`
+    });
+  }
+  return { events: parsed, ignored };
+}
+
+function processLog(text) {
+  const xmlRes = parseWindowsEventXml(text);
+  if (xmlRes) {
+    events = xmlRes.events;
+    unparsedLines = Array(xmlRes.ignored).fill('Ignored XML Event');
+    finalizeAnalysis();
+    return;
+  }
+
+  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0 && !l.trim().startsWith('#'));
+  if (!lines.length) { resetAll(); return; }
+
+  const progressLabel = document.getElementById('progressLabel');
+  progressLabel.classList.remove('hidden');
+  progressLabel.textContent = `Đang khởi tạo Web Worker (${lines.length} dòng)...`;
+
+  if (activeWorker) activeWorker.terminate();
+  const blob = new Blob([WORKER_SOURCE], { type: 'application/javascript' });
+  const workerUrl = URL.createObjectURL(blob);
+  activeWorker = new Worker(workerUrl);
+
+  activeWorker.onmessage = function(e) {
+    if (e.data.type === 'progress') {
+      progressLabel.textContent = `Đang phân tích đa luồng: ${e.data.done} / ${e.data.total} dòng...`;
+    } else if (e.data.type === 'done') {
+      progressLabel.classList.add('hidden');
+      events = e.data.parsed;
+      unparsedLines = e.data.unparsed;
+      URL.revokeObjectURL(workerUrl);
+      activeWorker.terminate();
+      activeWorker = null;
+      finalizeAnalysis();
+    }
+  };
+  activeWorker.postMessage({ lines });
+}
+
+// ============================================================================
+// THREAT DETECTION (BRUTE-FORCE, PASSWORD SPRAYING, BREACH, PRIVILEGE, SERVICE)
+// ============================================================================
+function groupBy(arr, key) {
+  const map = {};
+  for (const item of arr) {
+    const k = item[key];
+    if (!k) continue;
+    if (!map[k]) map[k] = [];
+    map[k].push(item);
+  }
+  return map;
+}
+
+function detectThreats() {
+  threats = [];
+  const bfThreshold = parseInt(document.getElementById('bfThreshold').value, 10) || 8;
+  const sprayThreshold = parseInt(document.getElementById('sprayThreshold').value, 10) || 5;
+  const breachThreshold = parseInt(document.getElementById('breachThreshold').value, 10) || 3;
+  const whitelist = getAdminWhitelistSet();
+
+  const byIp = groupBy(events, 'ip');
+  for (const ip in byIp) {
+    if (whitelist.has(ip)) continue;
+    const evs = byIp[ip].slice().sort((a, b) => a.ts - b.ts);
+    const failed = evs.filter(e => e.status === 'failed');
+
+    // 1. Brute-force detection
+    if (failed.length >= bfThreshold) {
+      threats.push({
+        severity: 'high',
+        type: 'bruteforce',
+        ip,
+        detail: `[Brute-Force] IP ${ip} thất bại ${failed.length} lần (${evs[0].service.toUpperCase()}).`
+      });
+    }
+
+    // 2. Password Spraying detection (1 IP tries many distinct usernames)
+    const distinctUsers = new Set(failed.map(e => e.user).filter(Boolean));
+    if (distinctUsers.size >= sprayThreshold) {
+      threats.push({
+        severity: 'high',
+        type: 'spray',
+        ip,
+        detail: `[Password Spraying] IP ${ip} dò mật khẩu trên ${distinctUsers.size} tài khoản khác nhau (${Array.from(distinctUsers).slice(0, 4).join(', ')}...).`
+      });
+    }
+
+    // 3. Breach detection (Consecutive fails followed by Success)
+    let consec = 0;
+    for (const e of evs) {
+      if (e.status === 'failed') consec++;
+      else if (e.status === 'success') {
+        if (consec >= breachThreshold) {
+          threats.push({
+            severity: 'critical',
+            type: 'breach',
+            ip,
+            user: e.user,
+            detail: `[NGHI XÂM NHẬP] IP ${ip} sai ${consec} lần liên tiếp rồi ĐĂNG NHẬP THÀNH CÔNG vào user "${e.user || '?'}"${e.logonType ? ' (LogonType ' + e.logonType + ')' : ''}!`
+          });
+        }
+        consec = 0;
+      }
+    }
+  }
+
+  // 4. Privilege Escalation, Account Creation, Backdoor Service & Lockout
+  events.forEach(e => {
+    if (e.status === 'privilege') {
+      threats.push({
+        severity: 'high',
+        type: 'privilege',
+        ip: e.ip,
+        detail: `[Leo quyền 4672] Tài khoản "${e.user || '?'}" được cấp đặc quyền quản trị đặc biệt${e.ip ? ' từ IP ' + e.ip : ''}.`
+      });
+    } else if (e.status === 'account_change') {
+      threats.push({
+        severity: 'critical',
+        type: 'account_change',
+        ip: e.ip,
+        detail: `[Tài khoản mới ${e.eventId}] Phát hiện tạo/xóa user "${e.user || '?'}"${e.ip ? ' liên quan IP ' + e.ip : ''}.`
+      });
+    } else if (e.status === 'service_install') {
+      threats.push({
+        severity: 'critical',
+        type: 'service_install',
+        ip: e.ip,
+        detail: `[Cài Service mới ${e.eventId}] Dịch vụ "${e.user || '?'}" vừa được cài đặt — kiểm tra dấu hiệu persistence/backdoor!`
+      });
+    } else if (e.status === 'lockout') {
+      threats.push({
+        severity: 'medium',
+        type: 'lockout',
+        ip: e.ip,
+        detail: `[Account Lockout 4740] Tài khoản "${e.user || '?'}" bị khóa do sai mật khẩu nhiều lần.`
+      });
+    }
+  });
+
+  // Build safe public blocklist (exclude Private/Reserved & Admin Whitelist)
+  const badIps = threats
+    .filter(t => ['bruteforce', 'spray', 'breach'].includes(t.type) && t.ip)
+    .map(t => t.ip)
+    .filter(ip => !isPrivateOrReservedIp(ip) && !whitelist.has(ip));
+  blockListSet = new Set(badIps);
+}
+
+function finalizeAnalysis() {
+  events.sort((a, b) => a.ts - b.ts);
+  detectThreats();
+
+  document.getElementById('emptyState').classList.add('hidden');
+  document.getElementById('resultsArea').classList.remove('hidden');
+  document.getElementById('statStrip').classList.remove('hidden');
+
+  renderStats();
+  renderTimeline();
+  renderThreats();
+  renderTable();
+  renderExportCommands();
+  renderIncidentReport();
+}
+
+function renderStats() {
+  const total = events.length;
+  const failed = events.filter(e => e.status === 'failed').length;
+  const success = events.filter(e => e.status === 'success').length;
+  const highRisk = events.filter(e => ['lockout', 'privilege', 'account_change', 'service_install'].includes(e.status)).length;
+  const uniqueIps = new Set(events.map(e => e.ip).filter(Boolean)).size;
+
+  const items = [
+    ['Tổng sự kiện', total, 'text-white'],
+    ['Đăng nhập thất bại', failed, 'text-danger'],
+    ['Đăng nhập thành công', success, 'text-ok'],
+    ['Leo quyền / Service', highRisk, 'text-amber'],
+    ['IP nguồn khác nhau', uniqueIps, 'text-cyan'],
+    ['Cảnh báo phát hiện', threats.length, threats.length ? 'text-danger' : 'text-slate-300']
+  ];
+
+  document.getElementById('statStrip').innerHTML = items.map(([label, val, cls]) =>
+    `<div class="border border-line bg-panel rounded-xl p-3 text-center">
+      <div class="mono text-xl sm:text-2xl font-bold ${cls}">${val}</div>
+      <div class="text-[11px] text-mute mt-1">${label}</div>
+    </div>`
+  ).join('');
+}
+
+function renderTimeline() {
+  const canvas = document.getElementById('timelineCanvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const width = canvas.clientWidth || 600;
+  const height = 190;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, width, height);
+  if (!events.length) return;
+
+  const minTs = events[0].ts;
+  const maxTs = events[events.length - 1].ts;
+  const span = Math.max(maxTs - minTs, 1);
+  const BIN_COUNT = Math.min(50, Math.max(12, events.length));
+  const binSize = span / BIN_COUNT;
+
+  chartBins = Array.from({ length: BIN_COUNT }, () => ({ failed: 0, success: 0, warn: 0 }));
+  events.forEach(e => {
+    let idx = Math.floor((e.ts - minTs) / binSize);
+    if (idx >= BIN_COUNT) idx = BIN_COUNT - 1;
+    if (idx < 0) idx = 0;
+    if (e.status === 'failed') chartBins[idx].failed++;
+    else if (e.status === 'success') chartBins[idx].success++;
+    else chartBins[idx].warn++;
+  });
+
+  const maxVal = Math.max(1, ...chartBins.map(b => b.failed + b.success + b.warn));
+  const padBottom = 22;
+  const barW = width / BIN_COUNT;
+
+  chartBins.forEach((bin, i) => {
+    let y = height - padBottom;
+    [['#F43F5E', bin.failed], ['#10B981', bin.success], ['#F59E0B', bin.warn]].forEach(([color, val]) => {
+      const h = (val / maxVal) * (height - padBottom - 10);
+      ctx.fillStyle = color;
+      ctx.fillRect(i * barW + 1, y - h, Math.max(1.5, barW - 2), h);
+      y -= h;
+    });
+  });
+
+  ctx.strokeStyle = '#1E293B';
+  ctx.beginPath();
+  ctx.moveTo(0, height - padBottom);
+  ctx.lineTo(width, height - padBottom);
+  ctx.stroke();
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.fillText(new Date(minTs).toLocaleString('vi-VN'), 2, height - 6);
+  const endLabel = new Date(maxTs).toLocaleString('vi-VN');
+  ctx.fillText(endLabel, Math.max(2, width - ctx.measureText(endLabel).width - 2), height - 6);
+
+  canvas.onmousemove = function(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const idx = Math.floor(x / barW);
+    const tooltip = document.getElementById('chartTooltip');
+    if (idx < 0 || idx >= chartBins.length) { tooltip.classList.add('hidden'); return; }
+    const bin = chartBins[idx];
+    tooltip.classList.remove('hidden');
+    tooltip.style.left = Math.min(x + 10, width - 160) + 'px';
+    tooltip.style.top = '8px';
+    tooltip.innerHTML = `<span class="text-danger">Thất bại: ${bin.failed}</span><br><span class="text-ok">Thành công: ${bin.success}</span><br><span class="text-amber">Cảnh báo cao: ${bin.warn}</span>`;
+  };
+  canvas.onmouseleave = () => document.getElementById('chartTooltip').classList.add('hidden');
+}
+
+function renderThreats() {
+  const container = document.getElementById('threatList');
+  document.getElementById('alertCountBadge').textContent = threats.length;
+  if (!threats.length) {
+    container.innerHTML = '<div class="text-mute py-4 text-center">Không phát hiện hành vi bất thường theo ngưỡng hiện tại.</div>';
+    return;
+  }
+  const sevStyle = {
+    critical: 'border-danger bg-danger/10 text-rose-200',
+    high: 'border-amber bg-amber/10 text-amber-200',
+    medium: 'border-cyan bg-cyan/10 text-cyan-200'
+  };
+  container.innerHTML = threats.map(t =>
+    `<div class="border-l-2 rounded-r px-2.5 py-1.5 ${sevStyle[t.severity] || 'border-line bg-panel2'}">${escapeHtml(t.detail)}</div>`
+  ).join('');
+}
+
+function setGroupMode(mode) {
+  groupMode = mode;
+  document.getElementById('groupByIpBtn').classList.toggle('btn-primary', mode === 'ip');
+  document.getElementById('groupByUserBtn').classList.toggle('btn-primary', mode === 'user');
+  document.getElementById('groupByEventBtn').classList.toggle('btn-primary', mode === 'event');
+  renderTable();
+}
+
+function renderTable() {
+  const svcFilter = document.getElementById('serviceFilter').value;
+  const ltFilter = document.getElementById('logonTypeFilter').value;
+  const textFilter = document.getElementById('tableFilter').value.toLowerCase();
+
+  const filteredEvents = events.filter(e => {
+    if (svcFilter !== 'all' && e.service !== svcFilter) return false;
+    if (ltFilter !== 'all' && String(e.logonType || '') !== ltFilter) return false;
+    return true;
+  });
+
+  const keyField = groupMode === 'ip' ? 'ip' : groupMode === 'user' ? 'user' : 'eventId';
+  const grouped = groupBy(filteredEvents, keyField);
+
+  let rows = Object.entries(grouped).map(([k, evs]) => {
+    const failed = evs.filter(e => e.status === 'failed').length;
+    const success = evs.filter(e => e.status === 'success').length;
+    const high = evs.filter(e => ['lockout', 'privilege', 'account_change', 'service_install'].includes(e.status)).length;
+    const sorted = evs.slice().sort((a, b) => a.ts - b.ts);
+    const services = Array.from(new Set(evs.map(e => e.service.toUpperCase()))).join(',');
+    const lts = Array.from(new Set(evs.map(e => e.logonType).filter(Boolean))).map(t => 'Type ' + t).join(',');
+    return {
+      key: k,
+      meta: [services, lts].filter(Boolean).join(' • '),
+      total: evs.length,
+      failed,
+      success,
+      high,
+      first: new Date(sorted[0].ts).toLocaleString('vi-VN'),
+      last: new Date(sorted[sorted.length - 1].ts).toLocaleString('vi-VN'),
+      raws: evs.map(e => e.raw)
+    };
+  });
+
+  if (textFilter) {
+    rows = rows.filter(r => r.key.toLowerCase().includes(textFilter) || r.meta.toLowerCase().includes(textFilter));
+  }
+  rows.sort((a, b) => b.total - a.total);
+
+  const TOP_N = 200;
+  const shown = rows.slice(0, TOP_N);
+  document.getElementById('tableBody').innerHTML = shown.map(r => `
+    <tr class="hover:bg-panel2/80 cursor-pointer transition" onclick="this.nextElementSibling.classList.toggle('hidden')">
+      <td class="p-2.5 font-semibold text-white">${escapeHtml(r.key)}</td>
+      <td class="p-2.5 text-cyan text-[11px]">${escapeHtml(r.meta || '-')}</td>
+      <td class="p-2.5 text-right">${r.total}</td>
+      <td class="p-2.5 text-right text-danger">${r.failed}</td>
+      <td class="p-2.5 text-right text-ok">${r.success}</td>
+      <td class="p-2.5 text-right text-amber">${r.high}</td>
+      <td class="p-2.5 text-mute text-[11px]">${r.first}</td>
+      <td class="p-2.5 text-mute text-[11px]">${r.last}</td>
+    </tr>
+    <tr class="hidden">
+      <td colspan="8" class="p-3 bg-base/90">
+        <pre class="text-[11px] whitespace-pre-wrap max-h-44 overflow-y-auto text-slate-300">${escapeHtml(r.raws.slice(0, 40).join('\n'))}${r.raws.length > 40 ? '\n... (' + (r.raws.length - 40) + ' dòng khác)' : ''}</pre>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('tableNote').textContent =
+    `Hiển thị ${shown.length} / ${rows.length} nhóm (${filteredEvents.length} sự kiện khớp bộ lọc). Bấm vào từng dòng để xem raw log.`;
+}
+
+// ============================================================================
+// EXPORT & BLOCK COMMANDS
+// ============================================================================
+function toggleAllBlockIps(select) {
+  const whitelist = getAdminWhitelistSet();
+  const allIps = new Set(
+    threats.filter(t => ['bruteforce', 'spray', 'breach'].includes(t.type) && t.ip)
+      .map(t => t.ip)
+      .filter(ip => !isPrivateOrReservedIp(ip) && !whitelist.has(ip))
+  );
+  blockListSet = select ? allIps : new Set();
+  renderExportCommands();
+}
+
+function toggleBlockIp(ip, checked) {
+  if (checked) blockListSet.add(ip); else blockListSet.delete(ip);
+  renderExportCommands();
+}
+
+function renderExportCommands() {
+  const whitelist = getAdminWhitelistSet();
+  const allIps = Array.from(new Set(
+    threats.filter(t => ['bruteforce', 'spray', 'breach'].includes(t.type) && t.ip)
+      .map(t => t.ip)
+      .filter(ip => !isPrivateOrReservedIp(ip) && !whitelist.has(ip))
+  ));
+
+  const chips = document.getElementById('blockIpChips');
+  chips.innerHTML = !allIps.length
+    ? '<span class="text-xs text-mute">Không có IP công khai nào vượt ngưỡng chặn.</span>'
+    : allIps.map(ip =>
+        `<label class="chip px-2.5 py-1 text-xs mono flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" ${blockListSet.has(ip) ? 'checked' : ''} onchange="toggleBlockIp('${ip}', this.checked)">
+          <span>${escapeHtml(ip)}</span>
+        </label>`
+      ).join('');
+
+  const ips = Array.from(blockListSet);
+  document.getElementById('cmdPowershell').textContent = ips.length
+    ? `$ips = @(${ips.map(ip => `"${ip}"`).join(', ')})\nNew-NetFirewallRule -DisplayName "EventTrace-Block" -Direction Inbound -Action Block -RemoteAddress $ips`
+    : '# Chưa chọn IP nào.';
+  document.getElementById('cmdUfw').textContent = ips.length
+    ? ips.map(ip => `sudo ufw insert 1 deny from ${ip} to any comment 'EventTrace'`).join('\n')
+    : '# Chưa chọn IP nào.';
+  document.getElementById('cmdIptables').textContent = ips.length
+    ? ips.map(ip => `sudo iptables -C INPUT -s ${ip} -j DROP 2>/dev/null || sudo iptables -I INPUT -s ${ip} -j DROP`).join('\n')
+    : '# Chưa chọn IP nào.';
+  document.getElementById('cmdCfWaf').textContent = ips.length
+    ? `(ip.src in {${ips.join(' ')}})`
+    : '(ip.src eq 0.0.0.0)';
+}
+
+function exportCsv() {
+  if (!events.length) return;
+  const header = 'Timestamp_UTC,Service,EventID,LogonType,Status,IP,User,Raw\n';
+  const rows = events.map(e => [
+    new Date(e.ts).toISOString(),
+    e.service,
+    e.eventId || '',
+    e.logonType || '',
+    e.status,
+    e.ip || '',
+    e.user || '',
+    '"' + String(e.raw).replace(/"/g, '""') + '"'
+  ].join(','));
+  downloadText('eventtrace-export.csv', header + rows.join('\n'), 'text/csv;charset=utf-8');
+}
+
+function exportJson() {
+  if (!events.length) return;
+  downloadText('eventtrace-export.json', JSON.stringify({ generatedAt: new Date().toISOString(), threats, events }, null, 2), 'application/json');
+}
+
+// ============================================================================
+// HARDENING GENERATOR (TAB 2)
+// ============================================================================
+function setPlatform(p) {
+  platform = p;
+  document.getElementById('platformWinBtn').classList.toggle('btn-primary', p === 'windows');
+  document.getElementById('platformLinuxBtn').classList.toggle('btn-primary', p === 'linux');
+  document.getElementById('portLabel').textContent = p === 'windows' ? 'Port RDP' : 'Port SSH';
+  document.getElementById('portInput').value = p === 'windows' ? 3389 : 22;
+  document.getElementById('optPassAuthWrap').classList.toggle('hidden', p !== 'linux');
+  document.getElementById('optRenameAdminWrap').classList.toggle('hidden', p !== 'windows');
+  refreshScript();
+}
+
+function setScriptMode(mode) {
+  scriptMode = mode;
+  document.getElementById('modeAuditBtn').classList.toggle('btn-primary', mode === 'audit');
+  document.getElementById('modeHardenBtn').classList.toggle('btn-primary', mode === 'harden');
+  document.getElementById('hardenWarning').classList.toggle('hidden', mode !== 'harden');
+  refreshScript();
+}
+
+function importIpsFromEventTrace() {
+  document.getElementById('manualIps').value = Array.from(blockListSet).join('\n');
+  refreshScript();
+}
+
+function refreshScript() {
+  const port = parseInt(document.getElementById('portInput').value, 10) || (platform === 'windows' ? 3389 : 22);
+  const thresh = parseInt(document.getElementById('ldThreshold').value, 10) || 5;
+  const dur = parseInt(document.getElementById('ldDuration').value, 10) || 30;
+  const allowedIp = document.getElementById('allowedIpInput').value.trim();
+  const vpnNote = document.getElementById('optVpn').checked;
+  const disablePass = document.getElementById('optDisablePassAuth').checked;
+  const renameAdmin = document.getElementById('optRenameAdmin').checked;
+  const ips = Array.from(new Set(document.getElementById('manualIps').value.split(/\r?\n|,/).map(s => s.trim()).filter(Boolean)));
+
+  let script = '', filename = '';
+  if (platform === 'windows') {
+    filename = scriptMode === 'audit' ? 'eventtrace-audit-win.ps1' : 'eventtrace-harden-win.ps1';
+    if (scriptMode === 'audit') {
+      script = [
+        '# EventTrace v2.0 - WINDOWS AUDIT SCRIPT (CHI DOC)',
+        'Get-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp" -Name UserAuthentication | Select-Object UserAuthentication',
+        'Get-NetFirewallRule | Where-Object { $_.DisplayName -like "*RDP*" -or $_.DisplayName -like "*EventTrace*" } | Select-Object DisplayName, Enabled, Action',
+        'net accounts',
+        'Get-LocalUser | Select-Object Name, Enabled, LastLogon'
+      ].join('\n');
+    } else {
+      const lines = [
+        '# EventTrace v2.0 - WINDOWS HARDEN SCRIPT',
+        `net accounts /lockoutthreshold:${thresh} /lockoutduration:${dur} /lockoutwindow:${dur}`,
+        'Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp" -Name UserAuthentication -Value 1'
+      ];
+      if (allowedIp) {
+        lines.push(
+          `New-NetFirewallRule -DisplayName "EventTrace-RDP-AllowAdmin" -Direction Inbound -Protocol TCP -LocalPort ${port} -RemoteAddress "${allowedIp}" -Action Allow`,
+          `New-NetFirewallRule -DisplayName "EventTrace-RDP-BlockOthers" -Direction Inbound -Protocol TCP -LocalPort ${port} -Action Block`
+        );
+      }
+      if (ips.length) {
+        lines.push(`$blocked = @(${ips.map(i => `"${i}"`).join(', ')})`);
+        lines.push(`New-NetFirewallRule -DisplayName "EventTrace-Block" -Direction Inbound -Action Block -RemoteAddress $blocked`);
+      }
+      if (renameAdmin) lines.push(`Rename-LocalUser -Name "Administrator" -NewName "adm-${Math.random().toString(36).slice(2, 7)}"`);
+      if (vpnNote) lines.push(`# Khuyen nghi: Dung Tailscale/WireGuard thay vi mo port ${port} ra Internet.`);
+      script = lines.join('\n');
+    }
+  } else {
+    filename = scriptMode === 'audit' ? 'eventtrace-audit-linux.sh' : 'eventtrace-harden-linux.sh';
+    if (scriptMode === 'audit') {
+      script = [
+        '#!/bin/bash',
+        'grep -E "^(PermitRootLogin|PasswordAuthentication|Port)" /etc/ssh/sshd_config 2>/dev/null',
+        'systemctl is-active fail2ban 2>/dev/null || echo "fail2ban chua chay"',
+        'command -v ufw >/dev/null && sudo ufw status numbered'
+      ].join('\n');
+    } else {
+      const lines = [
+        '#!/bin/bash',
+        'set -euo pipefail',
+        'BACKUP="/etc/ssh/sshd_config.bak.$(date +%Y%m%d%H%M%S)"',
+        'sudo cp /etc/ssh/sshd_config "$BACKUP"',
+        'set_opt() { grep -qE "^#?$1 " /etc/ssh/sshd_config && sudo sed -i -E "s/^#?$1 .*/$1 $2/" /etc/ssh/sshd_config || echo "$1 $2" | sudo tee -a /etc/ssh/sshd_config >/dev/null; }',
+        'set_opt PermitRootLogin no'
+      ];
+      if (disablePass) lines.push('set_opt PasswordAuthentication no');
+      if (port !== 22) lines.push(`set_opt Port ${port}`);
+      lines.push('sudo sshd -t && sudo systemctl reload sshd');
+      lines.push(`sudo tee /etc/fail2ban/jail.local >/dev/null << EOF\n[sshd]\nenabled = true\nport = ${port}\nmaxretry = ${thresh}\nbantime = ${dur * 60}\nfindtime = 600\nEOF`);
+      lines.push('sudo systemctl restart fail2ban');
+      lines.push('if command -v ufw >/dev/null; then');
+      lines.push(allowedIp ? `  sudo ufw allow from ${allowedIp} to any port ${port} proto tcp` : `  sudo ufw allow ${port}/tcp`);
+      ips.forEach(ip => lines.push(`  sudo ufw insert 1 deny from ${ip} to any`));
+      lines.push('  sudo ufw --force enable\nfi');
+      script = lines.join('\n');
+    }
+  }
+  document.getElementById('scriptOutput').textContent = script;
+  document.getElementById('scriptFileName').textContent = filename;
+}
+
+function downloadScript() {
+  downloadText(document.getElementById('scriptFileName').textContent || 'script.txt', document.getElementById('scriptOutput').textContent);
+}
+
+// ============================================================================
+// INCIDENT REPORT GENERATOR (TAB 3)
+// ============================================================================
+function renderIncidentReport() {
+  const sys = document.getElementById('repSystem').value.trim() || 'PROD-SERVER-01';
+  const analyst = document.getElementById('repAnalyst').value.trim() || 'Admin';
+  const sev = document.getElementById('repSeverity').value;
+
+  const startStr = events.length ? new Date(events[0].ts).toISOString() : 'N/A';
+  const endStr = events.length ? new Date(events[events.length - 1].ts).toISOString() : 'N/A';
+  const ips = Array.from(blockListSet);
+
+  const md = [
+    `# BÁO CÁO ĐIỀU TRA SỰ CỐ BẢO MẬT (INCIDENT REPORT)`,
+    ``,
+    `- **Hệ thống bị ảnh hưởng:** \`${sys}\``,
+    `- **Mức độ nghiêm trọng:** **${sev}**`,
+    `- **Người điều tra:** ${analyst}`,
+    `- **Thời gian xuất báo cáo (UTC):** ${new Date().toISOString()}`,
+    `- **Khung thời gian log phân tích (UTC):** ${startStr} → ${endStr}`,
+    ``,
+    `## 1. Tóm Tắt Số Liệu`,
+    `- Tổng sự kiện đã phân tích: **${events.length}**`,
+    `- Số lần xác thực thất bại: **${events.filter(e => e.status === 'failed').length}**`,
+    `- Số lần đăng nhập thành công: **${events.filter(e => e.status === 'success').length}**`,
+    `- Số cảnh báo bất thường phát hiện: **${threats.length}**`,
+    ``,
+    `## 2. Chi Tiết Cảnh Báo Phát Hiện`,
+    ...(threats.length ? threats.map(t => `- **[${t.severity.toUpperCase()}]** ${t.detail}`) : ['- Không ghi nhận cảnh báo vượt ngưỡng.']),
+    ``,
+    `## 3. Danh Sách IP Công Khai Cần Cô Lập / Chặn`,
+    ...(ips.length ? ips.map(ip => `- \`${ip}\``) : ['- Không có IP công khai nào trong danh sách chặn.']),
+    ``,
+    `## 4. Khuyến Nghị Khắc Phục`,
+    `1. Áp dụng ngay danh sách chặn IP trên Firewall / Cloudflare WAF.`,
+    `2. Kiểm tra lại toàn bộ tài khoản quản trị, SSH Authorized Keys và các Windows Services mới cài đặt (Event ID 7045/4697) nếu có cảnh báo xâm nhập/leo quyền.`,
+    `3. Đổi mật khẩu các tài khoản từng bị brute-force hoặc password spraying.`
+  ].join('\n');
+
+  document.getElementById('incidentReportOutput').textContent = md;
+}
+
+function downloadMarkdownReport() {
+  downloadText(`incident-report-${new Date().toISOString().slice(0, 10)}.md`, document.getElementById('incidentReportOutput').textContent, 'text/markdown;charset=utf-8');
+}
+
+function downloadLogo() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, 512, 512);
+  grad.addColorStop(0, '#0f172a');
+  grad.addColorStop(1, '#020617');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  const accent = ctx.createLinearGradient(96, 96, 416, 416);
+  accent.addColorStop(0, '#f59e0b');
+  accent.addColorStop(1, '#ea580c');
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.roundRect(76, 76, 360, 360, 72);
+  ctx.fill();
+
+  ctx.fillStyle = '#070a0f';
+  ctx.font = '900 165px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('ET', 256, 268);
+
+  const link = document.createElement('a');
+  link.download = 'eventtrace-logo.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+// Event Listeners & Init
+['bfThreshold', 'sprayThreshold', 'breachThreshold', 'adminWhitelist'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => { if (events.length) finalizeAnalysis(); });
+});
+['portInput', 'ldThreshold', 'ldDuration', 'allowedIpInput', 'optVpn', 'optDisablePassAuth', 'optRenameAdmin', 'manualIps']
+  .forEach(id => document.getElementById(id).addEventListener('input', refreshScript));
+
+setPlatform('windows');
+setScriptMode('audit');
+renderIncidentReport();
+</script>
+</body>
+</html>
