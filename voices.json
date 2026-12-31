@@ -1,0 +1,15 @@
+{
+  "_ghi_chu": "Sửa voice_id ở đây để đổi giọng. Lấy voice_id: ElevenLabs > Voices > chọn giọng > nút ID. Gói trả phí mới dùng được giọng tiếng Việt trong Voice Library qua API; các giọng mặc định bên dưới dùng được ở mọi gói nhưng sẽ có âm sắc nước ngoài.",
+  "model_id": "eleven_flash_v2_5",
+  "language_code": "vi",
+  "output_format": "mp3_44100_64",
+  "voices": {
+    "narrator": {"voice_id": "nPczCjzI2devNBz1zQrb", "ten": "Brian - người dẫn chuyện, trầm", "stability": 0.65, "similarity_boost": 0.75, "style": 0.15, "speed": 0.92},
+    "khai":     {"voice_id": "TX3LPaxmHKxFdv7VOQHJ", "ten": "Liam - Khải, trẻ, điềm tĩnh", "stability": 0.5, "similarity_boost": 0.75, "style": 0.2, "speed": 1.0},
+    "hanh":     {"voice_id": "Xb7hH8MSUJpSbSDYk0k2", "ten": "Alice - bà Hạnh, đứng tuổi, cứng", "stability": 0.7, "similarity_boost": 0.8, "style": 0.1, "speed": 0.93},
+    "bao":      {"voice_id": "onwK4e9ZLuTAKqWW03F9", "ten": "Daniel - anh Bảo, kế toán, nhanh", "stability": 0.45, "similarity_boost": 0.75, "style": 0.25, "speed": 1.04},
+    "linh":     {"voice_id": "cgSgspJ2msm6clMCkdW9", "ten": "Jessica - chị Linh, sắc sảo", "stability": 0.45, "similarity_boost": 0.75, "style": 0.3, "speed": 1.0},
+    "tu":       {"voice_id": "pqHfZKP75CvOlQylNhV4", "ten": "Bill - ông Tư, già, run", "stability": 0.4, "similarity_boost": 0.8, "style": 0.3, "speed": 0.88},
+    "duc":      {"voice_id": "IKne3meq5aSn9XLyUdCD", "ten": "Charlie - anh Đức, trầm buồn", "stability": 0.55, "similarity_boost": 0.75, "style": 0.2, "speed": 0.92}
+  }
+}

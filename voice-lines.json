@@ -1,0 +1,848 @@
+[
+ {
+  "id": "hanh_c0",
+  "speaker": "khai",
+  "text": "Mục lục ghi tầng 4 nằm ở trang 41, và trang 41 không còn. Một cư dân không có tên trong sổ không có nghĩa là cô ấy chưa từng ở đây. Bà biết rõ hơn tôi.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_c1",
+  "speaker": "hanh",
+  "text": "Căn 407 từng được cho thuê sai quy trình. Tôi sợ đoàn kiểm tra thấy, nên ra lệnh dọn hồ sơ tầng 4 và gọi đó là chuẩn hóa giấy tờ.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_c2",
+  "speaker": "hanh",
+  "text": "Tôi không bảo ai xóa tên cô ấy. Tôi chỉ bảo dọn cho sạch.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_c3",
+  "speaker": "khai",
+  "text": "Dọn cho sạch, và An biến mất khỏi sổ.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_c4",
+  "speaker": "hanh",
+  "text": "Tôi biết. Mười năm nay tôi vẫn biết.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_p0",
+  "speaker": "khai",
+  "text": "Chuyện gì đã xảy ra với trang 41 của cuốn sổ?",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_p1",
+  "speaker": "hanh",
+  "text": "Có đợt chuẩn hóa. Nhiều thứ bị gom đi. Tôi không nhớ trang nào.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_p2",
+  "speaker": "narrator",
+  "text": "Giọng bà vẫn đều, nhưng bàn tay phải đã siết lại trên mặt bàn.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_f0",
+  "speaker": "khai",
+  "text": "Ai cũng có thể mắc sai lầm, bà Hạnh. Bà cứ nói đi, tôi không phán xét.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_f1",
+  "speaker": "hanh",
+  "text": "Anh định thương hại tôi à? Tôi không cần. Hết giờ rồi.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_f2",
+  "speaker": "narrator",
+  "text": "Bà đứng dậy. Cuộc nói chuyện chấm dứt.",
+  "tier": "core"
+ },
+ {
+  "id": "h1",
+  "speaker": "hanh",
+  "text": "Tôi quản lý tòa nhà này từ năm 2009 đến cuối năm 2016.",
+  "tier": "core"
+ },
+ {
+  "id": "h1_pr_n",
+  "speaker": "narrator",
+  "text": "Bà trả lời ngay, không do dự, giọng như đọc từ một bản lý lịch quen thuộc.",
+  "tier": "core"
+ },
+ {
+  "id": "h2",
+  "speaker": "hanh",
+  "text": "Trong sổ cư dân không có tên cô An, nên với tôi cô ấy chưa từng ở đây.",
+  "tier": "core"
+ },
+ {
+  "id": "h2_pr_n",
+  "speaker": "narrator",
+  "text": "Bà ngừng nửa nhịp. Rồi ngồi thẳng hơn.",
+  "tier": "core"
+ },
+ {
+  "id": "h2_pr_q",
+  "speaker": "hanh",
+  "text": "Anh có giấy tờ nào chứng minh điều ngược lại không?",
+  "tier": "core"
+ },
+ {
+  "id": "h3",
+  "speaker": "hanh",
+  "text": "Đợt dọn kho cuối năm đó là việc thường lệ của công ty. Tôi không nhớ mình đã làm gì.",
+  "tier": "core"
+ },
+ {
+  "id": "h3_pr_n",
+  "speaker": "narrator",
+  "text": "Bà nhìn tách trà thay vì nhìn bạn.",
+  "tier": "core"
+ },
+ {
+  "id": "h3_pr_q",
+  "speaker": "hanh",
+  "text": "Mười năm rồi. Ai nhớ được từng việc.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_miss_n",
+  "speaker": "narrator",
+  "text": "Bà liếc thứ bạn đưa ra, rồi nhìn bạn.",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_miss_q",
+  "speaker": "hanh",
+  "text": "Cái đó thì liên quan gì đến câu tôi vừa nói?",
+  "tier": "core"
+ },
+ {
+  "id": "hanh_intro_n",
+  "speaker": "narrator",
+  "text": "Bà mời bạn ngồi bằng một cái gật đầu, rồi tự rót trà cho mình mà không hỏi bạn có uống không.",
+  "tier": "narr"
+ },
+ {
+  "id": "bao_c0",
+  "speaker": "khai",
+  "text": "Ba khoản chi trùng ở trang 4 và 7, số trang đánh lại bằng mực khác. Đó không giống lỗi nhập liệu. Nhưng tôi nghĩ anh không phải người bày ra chuyện này, và anh vẫn còn cơ hội để nói.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_c1",
+  "speaker": "bao",
+  "text": "Tôi thấy sai lệch từ quý ba. Tôi định báo cáo, rồi hoãn, hoãn mãi, cho đến khi hết thời điểm để báo.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_c2",
+  "speaker": "bao",
+  "text": "Chữ ký thì tôi nhận ra. Nhưng tôi không bảo ai ký thay.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_c3",
+  "speaker": "khai",
+  "text": "Anh không tạo ra khoản chi trùng, nhưng anh để nó tồn tại.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_c4",
+  "speaker": "bao",
+  "text": "Ai cũng biết có chuyện gì đó. Ai cũng nghĩ người khác sẽ nói.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_p0",
+  "speaker": "khai",
+  "text": "Ba khoản chi trùng, số trang đánh lại. Anh giải thích thế nào?",
+  "tier": "core"
+ },
+ {
+  "id": "bao_p1",
+  "speaker": "bao",
+  "text": "Tôi cần xem lại sổ sách trước khi trả lời. Có thể có chuyện, nhưng tôi sẽ không nói gì khi chưa chắc chắn.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_p2",
+  "speaker": "narrator",
+  "text": "Anh đã thừa nhận có chuyện, rồi rút về sau lớp thủ tục.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_f0",
+  "speaker": "khai",
+  "text": "Anh kể giúp tôi: chuyện gì đã xảy ra với quỹ?",
+  "tier": "core"
+ },
+ {
+  "id": "bao_f1",
+  "speaker": "bao",
+  "text": "Chuyện gì? Anh muốn tôi nói gì? Tôi chỉ làm đúng quy trình.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_f2",
+  "speaker": "narrator",
+  "text": "Anh nhắc cụm đúng quy trình bốn lần, mỗi lần nhanh hơn, và không nói thêm gì.",
+  "tier": "core"
+ },
+ {
+  "id": "b1",
+  "speaker": "bao",
+  "text": "Tôi làm kế toán quỹ bảo trì từ năm 2013 đến cuối năm 2016.",
+  "tier": "core"
+ },
+ {
+  "id": "b1_pr_n",
+  "speaker": "narrator",
+  "text": "Anh trả lời nhanh, gần như thở phào.",
+  "tier": "core"
+ },
+ {
+  "id": "b2",
+  "speaker": "bao",
+  "text": "Mọi khoản chi đều có chứng từ. Nếu có sai lệch thì là nhập liệu, không ai cố ý.",
+  "tier": "core"
+ },
+ {
+  "id": "b2_pr_n",
+  "speaker": "narrator",
+  "text": "Cây bút trong tay anh dừng lại.",
+  "tier": "core"
+ },
+ {
+  "id": "b2_pr_q",
+  "speaker": "bao",
+  "text": "Nếu tôi nói sai thì sao? Anh định báo cáo tôi à?",
+  "tier": "core"
+ },
+ {
+  "id": "b3",
+  "speaker": "bao",
+  "text": "Tôi không biết gì về cô An. Tôi chưa nói chuyện với cô ấy lần nào.",
+  "tier": "core"
+ },
+ {
+  "id": "b3_pr_n",
+  "speaker": "narrator",
+  "text": "Anh lắc đầu, lần này rất dứt khoát.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_miss_n",
+  "speaker": "narrator",
+  "text": "Anh cầm lấy xem qua rồi trả lại.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_miss_q",
+  "speaker": "bao",
+  "text": "Cái này không nói lên điều gì về câu tôi vừa nói.",
+  "tier": "core"
+ },
+ {
+  "id": "bao_intro_n",
+  "speaker": "narrator",
+  "text": "Anh chủ động bắt tay bạn, bắt hơi lâu, rồi hỏi bạn có phải người của cơ quan nào không.",
+  "tier": "narr"
+ },
+ {
+  "id": "linh_c0",
+  "speaker": "khai",
+  "text": "Chị không cần nói đó là ai. Tôi chỉ muốn biết chuyện gì đã xảy ra với bài báo.",
+  "tier": "core"
+ },
+ {
+  "id": "linh_c1",
+  "speaker": "linh",
+  "text": "Tôi viết sáu đoạn. Đoạn năm nêu đúng ba khoản chi trùng. Rồi tôi gọi cho nguồn tin, và họ nói nếu bài đăng thì họ sẽ bị lộ.",
+  "tier": "core"
+ },
+ {
+  "id": "linh_c2",
+  "speaker": "linh",
+  "text": "Tôi sửa lại hai đoạn cuối, hai tuần sau khi An đã không còn ở đây. Tôi tự nhủ đó là thận trọng. Đến giờ tôi vẫn tự nhủ như vậy.",
+  "tier": "core"
+ },
+ {
+  "id": "linh_c3",
+  "speaker": "khai",
+  "text": "Còn nếu đó là im lặng?",
+  "tier": "core"
+ },
+ {
+  "id": "linh_c4",
+  "speaker": "linh",
+  "text": "Có lẽ là cả hai.",
+  "tier": "core"
+ },
+ {
+  "id": "linh_p0",
+  "speaker": "khai",
+  "text": "Ai cũng có thể sai lầm. Chị cứ nói điều chị muốn nói.",
+  "tier": "core"
+ },
+ {
+  "id": "linh_p1",
+  "speaker": "linh",
+  "text": "Tôi có viết nhiều hơn bản đăng. Nhưng tôi không thể nói thêm. Có những chuyện tôi đã hứa.",
+  "tier": "core"
+ },
+ {
+  "id": "linh_p2",
+  "speaker": "narrator",
+  "text": "Chị thừa nhận bản nháp, rồi đóng lại phần còn lại bằng hai chữ đã hứa.",
+  "tier": "core"
+ },
+ {
+  "id": "linh_f0",
+  "speaker": "khai",
+  "text": "Đây là bản nháp của chị. Chị còn muốn chối không?",
+  "tier": "core"
+ },
+ {
+  "id": "linh_f1",
+  "speaker": "linh",
+  "text": "Anh đang thẩm vấn tôi? Tôi biết quyền của mình. Cuộc nói chuyện này kết thúc.",
+  "tier": "core"
+ },
+ {
+  "id": "linh_f2",
+  "speaker": "narrator",
+  "text": "Chị tắt máy ghi âm, rất chậm.",
+  "tier": "core"
+ },
+ {
+  "id": "l1",
+  "speaker": "linh",
+  "text": "Tôi bắt đầu theo vụ quỹ bảo trì từ mùa hè năm 2016.",
+  "tier": "core"
+ },
+ {
+  "id": "l1_pr_n",
+  "speaker": "narrator",
+  "text": "Chị trả lời gọn, đúng giọng người từng nói câu này nhiều lần.",
+  "tier": "core"
+ },
+ {
+  "id": "l2",
+  "speaker": "linh",
+  "text": "Bài đăng chỉ có hai đoạn vì tôi không có gì hơn. Tôi chưa từng viết nhiều hơn thế.",
+  "tier": "core"
+ },
+ {
+  "id": "l2_pr_n",
+  "speaker": "narrator",
+  "text": "Chị khoanh tay.",
+  "tier": "core"
+ },
+ {
+  "id": "l2_pr_q",
+  "speaker": "linh",
+  "text": "Anh định buộc tội tôi, hay anh muốn nghe tôi kể?",
+  "tier": "core"
+ },
+ {
+  "id": "l3",
+  "speaker": "linh",
+  "text": "Nguồn tin của tôi là bí mật nghề nghiệp. Tôi sẽ không nói đó là ai.",
+  "tier": "core"
+ },
+ {
+  "id": "l3_pr_n",
+  "speaker": "narrator",
+  "text": "Giọng chị chắc như đóng đinh. Chuyện này chị không đổi.",
+  "tier": "core"
+ },
+ {
+  "id": "linh_miss_n",
+  "speaker": "narrator",
+  "text": "Chị nhìn thứ bạn đưa ra, rồi nhìn bạn, không đổi sắc mặt.",
+  "tier": "core"
+ },
+ {
+  "id": "linh_miss_q",
+  "speaker": "linh",
+  "text": "Anh đang chứng minh điều gì vậy?",
+  "tier": "core"
+ },
+ {
+  "id": "linh_intro_n",
+  "speaker": "narrator",
+  "text": "Chị đặt máy ghi âm của chính mình lên bàn, và nhìn bạn như thể chị mới là người đi phỏng vấn.",
+  "tier": "narr"
+ },
+ {
+  "id": "tu_c0",
+  "speaker": "khai",
+  "text": "Dòng 20:15 trong sổ mực đậm hơn, và đúng bằng giờ hiển thị trên băng, trong khi băng chạy nhanh sáu phút. Tôi không đến để buộc tội ông. Tôi chỉ muốn nghe ông nói.",
+  "tier": "core"
+ },
+ {
+  "id": "tu_c1",
+  "speaker": "tu",
+  "text": "Tôi nghe có tiếng cãi nhau trên tầng 4. Tôi không lên, cũng không ghi. Sau này tôi viết lại dòng 20:15 cho khớp với băng, vì sợ bị hỏi sao lệch giờ.",
+  "tier": "core"
+ },
+ {
+  "id": "tu_c2",
+  "speaker": "tu",
+  "text": "Tôi không biết cô ấy đi đâu. Tôi chỉ biết đêm đó tôi đã chọn không nghe thấy.",
+  "tier": "core"
+ },
+ {
+  "id": "tu_c3",
+  "speaker": "khai",
+  "text": "Một dòng chữ sai có thể che cả một đêm.",
+  "tier": "core"
+ },
+ {
+  "id": "tu_c4",
+  "speaker": "tu",
+  "text": "Ừ. Sửa một dòng thì nhỏ lắm. Nhưng sau dòng đó tôi không dám sửa lại nữa.",
+  "tier": "core"
+ },
+ {
+  "id": "tu_p0",
+  "speaker": "khai",
+  "text": "Đêm đó ông nghe thấy gì trên tầng 4?",
+  "tier": "core"
+ },
+ {
+  "id": "tu_p1",
+  "speaker": "tu",
+  "text": "Chỉ tiếng chuông thôi. Còn gì nữa thì… tôi già rồi, tai không tốt.",
+  "tier": "core"
+ },
+ {
+  "id": "tu_p2",
+  "speaker": "narrator",
+  "text": "Ông tránh ánh mắt bạn. Câu trả lời không còn chắc như trước.",
+  "tier": "core"
+ },
+ {
+  "id": "tu_f0",
+  "speaker": "khai",
+  "text": "Ông đã sửa sổ. Ông biết đó là gì không?",
+  "tier": "core"
+ },
+ {
+  "id": "tu_f1",
+  "speaker": "tu",
+  "text": "Tôi… tôi không biết. Tôi không nói gì nữa. Cậu đừng làm tôi mất việc.",
+  "tier": "core"
+ },
+ {
+  "id": "tu_f2",
+  "speaker": "narrator",
+  "text": "Ông ôm cái mũ vào ngực, mắt nhìn xuống sàn. Ông sẽ không nói thêm lần này.",
+  "tier": "core"
+ },
+ {
+  "id": "t1",
+  "speaker": "tu",
+  "text": "Đêm đó tôi trực ca đêm. Mưa lớn, camera chập chờn.",
+  "tier": "core"
+ },
+ {
+  "id": "t1_pr_n",
+  "speaker": "narrator",
+  "text": "Ông gật đầu liên tục, như thể đồng ý với chính mình.",
+  "tier": "core"
+ },
+ {
+  "id": "t2",
+  "speaker": "tu",
+  "text": "Tôi ghi sổ ngay lúc nghe chuông. 20:15 là giờ thật.",
+  "tier": "core"
+ },
+ {
+  "id": "t2_pr_n",
+  "speaker": "narrator",
+  "text": "Ông siết cái mũ.",
+  "tier": "core"
+ },
+ {
+  "id": "t2_pr_q",
+  "speaker": "tu",
+  "text": "Tôi không… tôi không có ý giấu gì. Cậu đừng nói to, tôi sợ.",
+  "tier": "core"
+ },
+ {
+  "id": "t2_near_n",
+  "speaker": "narrator",
+  "text": "Ông chớp mắt, tay run nhẹ. Nhưng ông vẫn giữ nguyên câu trả lời.",
+  "tier": "core"
+ },
+ {
+  "id": "t2_near_q",
+  "speaker": "tu",
+  "text": "Tôi ghi đúng giờ mà.",
+  "tier": "core"
+ },
+ {
+  "id": "t3",
+  "speaker": "tu",
+  "text": "Chiếc xe gửi lúc 20:25 tôi không biết của ai. Hôm đó không ai khai tên.",
+  "tier": "core"
+ },
+ {
+  "id": "t3_pr_n",
+  "speaker": "narrator",
+  "text": "Lần này ông trả lời rất chắc, gần như cứng đầu.",
+  "tier": "core"
+ },
+ {
+  "id": "tu_miss_n",
+  "speaker": "narrator",
+  "text": "Ông cầm thứ bạn đưa, xoay qua xoay lại, rồi nhìn bạn bằng vẻ mặt khó hiểu.",
+  "tier": "core"
+ },
+ {
+  "id": "tu_miss_q",
+  "speaker": "tu",
+  "text": "Cái này… là sao hả cậu?",
+  "tier": "core"
+ },
+ {
+  "id": "tu_intro_n",
+  "speaker": "narrator",
+  "text": "Ông đứng dậy khi bạn bước vào, vội kéo ghế, rồi hỏi nhỏ.",
+  "tier": "narr"
+ },
+ {
+  "id": "tu_intro_q",
+  "speaker": "tu",
+  "text": "Tôi không bị gì chứ?",
+  "tier": "narr"
+ },
+ {
+  "id": "duc_c0",
+  "speaker": "khai",
+  "text": "Anh cứ nói tự nhiên. Chuyện gì đã xảy ra giữa anh và An vài ngày trước đêm đó?",
+  "tier": "core"
+ },
+ {
+  "id": "duc_c1",
+  "speaker": "duc",
+  "text": "Cô ấy cho tôi xem lá thư, bảo là chưa gửi, nhờ tôi giữ kín. Tôi chỉ đọc đến nửa trang. Tôi sợ đọc hết.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_c2",
+  "speaker": "duc",
+  "text": "Khi người ta bắt đầu nói An mất tích, tôi không nói là cô ấy tự đi. Im lặng dễ hơn.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_c3",
+  "speaker": "khai",
+  "text": "Chỉ một câu của anh cũng có thể đổi cách người ta kể chuyện này.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_c4",
+  "speaker": "duc",
+  "text": "Tôi biết. Tôi biết từ lâu rồi.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_p0",
+  "speaker": "khai",
+  "text": "Ai cũng có lúc không biết nên làm gì, anh Đức.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_p1",
+  "speaker": "duc",
+  "text": "Cô ấy có nói muốn đi đâu đó. Tôi không nghĩ nghiêm trọng. Chỉ vậy thôi.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_p2",
+  "speaker": "narrator",
+  "text": "Anh thừa nhận một nửa, rồi chuyển sang nói về thời tiết.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_f0",
+  "speaker": "khai",
+  "text": "Lá thư này nói rõ cô ấy sẽ rời đi. Anh biết, và anh nói dối.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_f1",
+  "speaker": "duc",
+  "text": "Cậu không có quyền nói tôi như vậy. Ra khỏi nhà tôi.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_f2",
+  "speaker": "narrator",
+  "text": "Anh đứng dậy, mở cửa. Anh không nhìn bạn.",
+  "tier": "core"
+ },
+ {
+  "id": "d1",
+  "speaker": "duc",
+  "text": "Tôi và An học chung đại học, sau đó cô ấy thuê căn 407.",
+  "tier": "core"
+ },
+ {
+  "id": "d1_pr_n",
+  "speaker": "narrator",
+  "text": "Anh mỉm cười rất nhẹ, lần đầu trong buổi nói chuyện.",
+  "tier": "core"
+ },
+ {
+  "id": "d2",
+  "speaker": "duc",
+  "text": "Tôi không biết An định rời đi. Cô ấy chưa từng nói gì với tôi.",
+  "tier": "core"
+ },
+ {
+  "id": "d2_pr_n",
+  "speaker": "narrator",
+  "text": "Anh nhìn ra cửa sổ.",
+  "tier": "core"
+ },
+ {
+  "id": "d2_pr_q",
+  "speaker": "duc",
+  "text": "Cậu hỏi gì cũng được, nhưng đừng bắt tôi nói như thể tôi đang ở tòa án.",
+  "tier": "core"
+ },
+ {
+  "id": "d3",
+  "speaker": "duc",
+  "text": "Sau đêm đó tôi không liên lạc được với An nữa.",
+  "tier": "core"
+ },
+ {
+  "id": "d3_pr_n",
+  "speaker": "narrator",
+  "text": "Anh gật đầu, và giữ im lặng lâu hơn mức cần thiết.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_miss_n",
+  "speaker": "narrator",
+  "text": "Anh nhìn thứ bạn đưa ra rất lâu, rồi khẽ lắc đầu.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_miss_q",
+  "speaker": "duc",
+  "text": "Tôi không hiểu cái này liên quan gì.",
+  "tier": "core"
+ },
+ {
+  "id": "duc_intro_n",
+  "speaker": "narrator",
+  "text": "Anh mở cửa, thấy bạn cầm bức ảnh, và đứng im vài giây trước khi mời bạn vào.",
+  "tier": "narr"
+ },
+ {
+  "id": "pro0",
+  "speaker": "narrator",
+  "text": "Sài Gòn, tháng 12 năm 2026. Mưa đã kéo dài ba ngày. Bạn, Trần Minh Khải, vừa tan ca thì bảo vệ tòa nhà đưa lên một bưu kiện không ghi tên người gửi.",
+  "tier": "narr"
+ },
+ {
+  "id": "pro1",
+  "speaker": "narrator",
+  "text": "Bên trong chỉ có ba thứ: một chiếc chìa khóa đồng khắc số 407, một bức ảnh tập thể bảy người đã ngả màu, và bản sao một cuốn sổ trực chỉ còn 17 trang. Người gửi biết chính xác địa chỉ của bạn.",
+  "tier": "narr"
+ },
+ {
+  "id": "pro2",
+  "speaker": "narrator",
+  "text": "Mảnh giấy kẹp trong phong bì chỉ có một dòng: Nếu muốn biết ai đã xóa tên cô ấy, hãy tìm người chưa từng nói dối. Bạn không biết cô ấy là ai, cho đến khi thấy hai chữ viết tay ở mặt sau tấm ảnh: Nguyễn An.",
+  "tier": "narr"
+ },
+ {
+  "id": "pro3",
+  "speaker": "narrator",
+  "text": "Hồ sơ cũ chỉ ghi gọn một dòng: cư dân căn 407, chung cư Minh Thành, mất tích đêm 18/09/2016, không đủ căn cứ xác minh. Có người còn quả quyết cô chưa từng sống ở đó.",
+  "tier": "narr"
+ },
+ {
+  "id": "pro4",
+  "speaker": "narrator",
+  "text": "Bạn từng tin rằng logic giải quyết được mọi thứ. Nhưng chiếc chìa khóa trong tay bạn nặng hơn một chiếc chìa khóa. Bạn bỏ mọi thứ vào túi, rồi bắt xe đến Minh Thành.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_key",
+  "speaker": "narrator",
+  "text": "Chìa kẹt nửa vòng rồi xoay. Bản lề rít một tiếng dài. Không khí trong căn hộ lạnh hơn hành lang.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_envelope",
+  "speaker": "narrator",
+  "text": "Giấy nâu, mép đã sờn. Dấu bưu cục đóng lệch, mực loang đúng ở dòng mã gửi.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_photo",
+  "speaker": "narrator",
+  "text": "Bảy người cười trước cửa kính, ai cũng nhìn thẳng ống kính, trừ người đứng ngoài cùng bên phải đang nhìn sang một bên.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_log",
+  "speaker": "narrator",
+  "text": "Chữ viết tay nghiêng, nét bút chắc ở những dòng đầu ca, lơi dần về cuối trang.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_receipt",
+  "speaker": "narrator",
+  "text": "Giấy mỏng, mực in đã mờ, dính vết ghim gỉ ở một góc.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_audio",
+  "speaker": "narrator",
+  "text": "Băng quay chậm, rè, rồi chuông thang máy vang lên, theo sau là giọng thông báo. Ngay sau đó có tiếng nói chồng lên nhau, không nghe rõ lời.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_ledger",
+  "speaker": "narrator",
+  "text": "Giấy ẩm, mùi mốc. Các cột số thẳng hàng, trừ vài chỗ mực xanh lẫn giữa mực đen.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_registry",
+  "speaker": "narrator",
+  "text": "Bìa da nứt ở gáy. Khi bạn lật mục lục, một tờ giấy kẻ ô gấp tư rơi ra và nằm úp xuống sàn.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_draft",
+  "speaker": "narrator",
+  "text": "Tờ giấy gấp làm tư, nếp gấp mòn trắng như đã được mở ra đóng lại nhiều lần.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_letter",
+  "speaker": "narrator",
+  "text": "Nét chữ nhỏ, đều, hơi nghiêng. Không có chỗ nào bị gạch xóa.",
+  "tier": "narr"
+ },
+ {
+  "id": "ob_photo2",
+  "speaker": "narrator",
+  "text": "Bạn tăng độ tương phản đến khi vệt sáng trên mặt kính tách khỏi nền.",
+  "tier": "narr"
+ },
+ {
+  "id": "loc_u407",
+  "speaker": "narrator",
+  "text": "Hành lang tầng 4 có mùi ẩm. Ổ khóa mở sau hai lần xoay. Bên trong gần như trống: một hộp thư không có thư, bụi dày trên bàn, và trên tường một vùng sơn sáng hơn phần còn lại. Bạn đặt bưu kiện lên bàn và dỡ từng thứ ra.",
+  "tier": "narr"
+ },
+ {
+  "id": "loc_guard",
+  "speaker": "narrator",
+  "text": "Phòng bảo vệ ở tầng trệt vẫn còn mùi thuốc lá cũ. Ổ cắm chằng chịt dây nhưng không còn camera. Một bảng gỗ ghim kín giấy tờ cạnh cửa, và trên kệ sắt là một chiếc máy ghi âm phủ bụi.",
+  "tier": "narr"
+ },
+ {
+  "id": "loc_office",
+  "speaker": "narrator",
+  "text": "Văn phòng quản lý cũ giờ là kho chứa đồ. Các thùng hồ sơ xếp sát tường, nhiều nhãn đã bị bóc. Thùng ghi 2016 nằm dưới cùng, giấy bên trong ẩm nhưng còn đọc được. Có dấu hiệu ai đó đã lục thùng này trước bạn.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_truth_0",
+  "speaker": "narrator",
+  "text": "Bạn gửi báo cáo cho ban quản trị mới và một tòa soạn không liên quan đến vụ cũ. Không có tiêu đề giật gân. Chỉ có từng trang hồ sơ, từng mốc giờ và tên những người đã chọn khác đi.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_truth_1",
+  "speaker": "narrator",
+  "text": "Bà Hạnh từ chối trả lời. Anh Bảo nhắn lại một câu duy nhất: Tôi xin lỗi. Chị Linh công bố bản nháp bài báo gốc.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_truth_2",
+  "speaker": "narrator",
+  "text": "Không ai tìm được An. Nhưng lần đầu tiên sau mười năm, tên cô xuất hiện lại trong sổ cư dân, ở đúng trang mà người ta từng tháo đi.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_scapegoat_0",
+  "speaker": "narrator",
+  "text": "Báo chí đưa tin trong hai ngày. Những chứng cứ còn lại nằm yên trong kho. Không ai hỏi vì sao. Một cái tên đã đủ để mọi người thở phào.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_scapegoat_1",
+  "speaker": "narrator",
+  "text": "Bạn nhớ dòng chữ trên mảnh giấy trong phong bì: hãy tìm người chưa từng nói dối. Bạn nhận ra mình vừa chọn người dễ bị chỉ đích nhất, chứ không phải người trung thực nhất.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_silence_0",
+  "speaker": "narrator",
+  "text": "Bạn cho chiếc chìa khóa 407 vào lại phong bì và cất cùng hồ sơ trong ngăn tủ cuối cùng.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_silence_1",
+  "speaker": "narrator",
+  "text": "Tháng sau, một bưu kiện khác đến, cũng không ghi tên người gửi. Bạn chưa mở nó.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_silence_2",
+  "speaker": "narrator",
+  "text": "Có thể bạn vừa bảo vệ ai đó. Cũng có thể bạn vừa lặp lại điều mà mọi người trong hồ sơ này từng làm.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_deep_0",
+  "speaker": "narrator",
+  "text": "Bạn lần theo thẻ nhân viên của người thứ tám đến một công ty quản lý đã giải thể. Người phụ trách bàn giao hồ sơ tầng 4 là một nhân viên cấp thấp, ký nhận trong đợt chuẩn hóa mà không đọc nội dung, và đánh lại số trang cho đồng bộ.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_deep_1",
+  "speaker": "narrator",
+  "text": "Anh ta không hiểu mình vừa làm gì. Bà Hạnh ra lệnh, Bảo im lặng, Linh sửa bài, ông Tư không ghi, Đức không nói. Hồ sơ biến mất không phải vì một bàn tay, mà vì mọi bàn tay đều chọn không giữ nó lại.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_deep_2",
+  "speaker": "narrator",
+  "text": "Người gửi bưu kiện vẫn chưa được nhận dạng. Nhưng chỉ người từng vào kho lưu trữ mới biết trang nào đã bị tháo, và ai đó muốn bạn đến đúng nơi này.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_truthbad_0",
+  "speaker": "narrator",
+  "text": "Báo cáo của bạn được công bố, rồi bị bác bỏ từng phần. Những chỗ sai trở thành lý do để mọi người nghi ngờ cả những chỗ đúng.",
+  "tier": "narr"
+ },
+ {
+  "id": "end_truthbad_1",
+  "speaker": "narrator",
+  "text": "Người thật sự có trách nhiệm tìm được kẽ hở để thoát ra, và tên An lại một lần nữa chìm xuống.",
+  "tier": "narr"
+ }
+]

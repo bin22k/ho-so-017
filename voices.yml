@@ -1,0 +1,57 @@
+name: Tạo giọng nhân vật
+
+on:
+  workflow_dispatch:
+    inputs:
+      tiers:
+        description: "Nhóm câu cần đọc: core (lời nhân vật), narr (lời dẫn truyện)"
+        default: "core,narr"
+      force:
+        description: "Tạo lại tất cả, kể cả câu đã có (true/false)"
+        default: "false"
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tạo file giọng bằng ElevenLabs
+        id: gen
+        continue-on-error: true
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOICE_TIERS: ${{ inputs.tiers }}
+          FORCE: ${{ inputs.force }}
+        run: python3 generate_voices.py
+
+      - name: Lưu file giọng vào repo
+        run: |
+          git config user.name "voice-bot"
+          git config user.email "voice-bot@users.noreply.github.com"
+          git add audio
+          if git diff --cached --quiet; then
+            echo "Không có file giọng mới."
+          else
+            git commit -m "Thêm giọng nhân vật"
+            git push
+          fi
+
+      - name: Yêu cầu GitHub Pages dựng lại trang
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -s -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
+
+      - name: Báo lỗi nếu bước tạo giọng không trọn vẹn
+        if: steps.gen.outcome == 'failure'
+        run: |
+          echo "Bước tạo giọng chưa trọn vẹn. Xem nhật ký bước 'Tạo file giọng bằng ElevenLabs' ở trên."
+          exit 1
