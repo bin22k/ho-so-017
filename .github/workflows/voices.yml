@@ -20,11 +20,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tạo file giọng bằng ElevenLabs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cài đặt edge-tts
+        run: python3 -m pip install --quiet edge-tts
+
+      - name: Tạo file giọng bằng Edge Neural TTS
         id: gen
         continue-on-error: true
         env:
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           VOICE_TIERS: ${{ inputs.tiers }}
           FORCE: ${{ inputs.force }}
         run: python3 generate_voices.py
@@ -53,5 +59,5 @@ jobs:
       - name: Báo lỗi nếu bước tạo giọng không trọn vẹn
         if: steps.gen.outcome == 'failure'
         run: |
-          echo "Bước tạo giọng chưa trọn vẹn. Xem nhật ký bước 'Tạo file giọng bằng ElevenLabs' ở trên."
+          echo "Bước tạo giọng chưa trọn vẹn. Xem nhật ký bước 'Tạo file giọng bằng Edge Neural TTS' ở trên."
           exit 1
